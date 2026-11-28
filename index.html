@@ -128,6 +128,17 @@ table.t td.n,table.t th.n{text-align:right}
 .letterhead{text-align:center;border-bottom:2px solid var(--jade);padding-bottom:8px;margin-bottom:10px}
 .letterhead b{font-family:"Noto Serif",Georgia,serif;font-size:1.1rem;color:var(--jade-d)}
 .print-only{display:none}
+.rx-code{text-align:right;font-size:.9em;margin-bottom:4px}
+.rx-tbl{width:100%;border-collapse:collapse;margin:6px 0}
+.rx-tbl th,.rx-tbl td{border:1px solid #444;padding:2px 6px;text-align:left}
+.rx-tbl .n{text-align:center}
+.rx-sign3{display:flex;justify-content:space-between;gap:8px;margin-top:12px}
+.rx-sign3 .rx-sig{flex:1;min-width:0}
+.warnbox{margin:6px 0 10px;padding:8px 10px;border-radius:8px;background:var(--warn-bg);color:var(--warn);font-size:.88rem}
+a.btn{display:inline-block;text-decoration:none;text-align:center}
+.prev{border:1px solid var(--line);border-left:4px solid var(--brass);border-radius:8px;padding:10px 12px;margin-top:10px;background:var(--bg)}
+.prev p{margin:3px 0;font-size:.9rem}
+.prev-h{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
 .rx-sheet{background:#fff;color:#111;border:1px solid var(--line);border-radius:6px;padding:16px;margin:0 auto 12px;width:100%;line-height:1.45;font-family:"Be Vietnam Pro",system-ui,"Segoe UI",Roboto,sans-serif}
 .rx-sheet.A5{max-width:148mm}.rx-sheet.A4{max-width:210mm}
 .rx-head{display:flex;align-items:center;gap:12px;border-bottom:2px solid #1F5C4C;padding-bottom:8px}
@@ -486,32 +497,36 @@ function vHome(){
     <section class="card"><h2>Lịch hẹn còn chờ</h2><div class="list">${ap.length?ap.map(a=>`<div class="row static"><div><b>${esc(a.time)}</b> ${esc(a.name)}<div class="sub">${esc(a.note)}</div></div><button class="btn sm" data-act="apptVisit" data-id="${a.id}">Khám</button></div>`).join(''):'<p class="empty">Không còn lịch hẹn nào hôm nay.</p>'}</div></section>
     <section class="card"><h2>Thuốc sắp hết</h2><div class="list">${low.length?low.slice(0,8).map(h=>`<button class="row" data-act="herbModal" data-id="${h.id}"><span>${esc(h.name)}</span><span class="tag bad">còn ${fmtG(h.stock)}</span></button>`).join('')+(low.length>8?`<p class="sub">và ${low.length-8} vị khác. Xem đầy đủ trong Kho thuốc.</p>`:''):'<p class="empty">Tất cả vị thuốc còn đủ tồn kho.</p>'}</div></section>
   </div>
+  ${dueCard()}
   <section class="card"><h2>Lượt khám gần đây</h2><div class="list">${rec.length?rec.map(visitRow).join(''):'<p class="empty">Chưa có lượt khám. Chọn "Khám mới" để bắt đầu.</p>'}</div></section>`;
 }
 function visitRow(v){
   const p=patientOf(v.pid)||{name:'(đã xóa)'};
-  return `<button class="row" data-act="visit" data-id="${v.id}"><div><b>${esc(p.name)}</b><div class="sub">${esc(v.bd||v.cdhd||v.reason||'')}</div></div><div class="r sub">${fmtDate(v.date)}<br>${money(v.total)}</div></button>`;
+  return `<button class="row" data-act="visit" data-id="${v.id}"><div><b>${esc(p.name)}</b><div class="sub">Lần ${visitSeq(v)}: ${esc(v.bd||v.cdhd||v.reason||'')}${v.progress?` <span class="tag ${PROG_CLS[v.progress]||''}">${esc(v.progress)}</span>`:''}</div></div><div class="r sub">${fmtDate(v.date)}<br>${money(v.total)}</div></button>`;
 }
 
 /* ========== Bệnh nhân ========== */
 function vPatients(){
   return `<div class="page-h"><h1>Bệnh nhân</h1><button class="btn" data-act="patientModal">Thêm bệnh nhân</button></div>
-  <div class="card"><input id="q-bn" type="search" placeholder="Tìm theo tên, số điện thoại hoặc mã" aria-label="Tìm bệnh nhân" value="${esc(view.q||'')}"><div class="list" id="bn-list" style="margin-top:8px">${patientRows()}</div></div>`;
+  <div class="card"><div class="seg" style="margin-bottom:8px"><button data-act="patFilter" data-f="all" class="${view.due||view.arch?'':'on'}">Tất cả</button><button data-act="patFilter" data-f="due" class="${view.due?'on':''}">Cần tái khám (${dueList(3).length})</button>${db.patients.some(p=>p.archived)?`<button data-act="patFilter" data-f="arch" class="${view.arch?'on':''}">Đã lưu trữ (${db.patients.filter(p=>p.archived).length})</button>`:''}</div>
+  <input id="q-bn" type="search" placeholder="Tìm theo tên, số điện thoại hoặc mã" aria-label="Tìm bệnh nhân" value="${esc(view.q||'')}"><div class="list" id="bn-list" style="margin-top:8px">${patientRows()}</div></div>`;
 }
 function lastVisit(pid){return [...db.visits].reverse().find(v=>v.pid===pid)}
 function patientRows(){
   const q=(view.q||'').toLowerCase();
-  const l=db.patients.filter(p=>!q||(p.name+' '+p.phone+' '+p.id).toLowerCase().includes(q));
-  if(!l.length) return `<p class="empty">${q?'Không có bệnh nhân khớp "'+esc(view.q)+'".':'Chưa có bệnh nhân. Chọn "Thêm bệnh nhân" để tạo hồ sơ.'}</p>`;
-  return l.map(p=>{const lv=lastVisit(p.id);return `<button class="row" data-act="patient" data-id="${p.id}"><div><b>${esc(p.name)}</b><div class="sub">${p.id}, ${SEX[p.sex]||''}${age(p)?', '+age(p)+' tuổi':''}${p.phone?', '+esc(p.phone):''}</div></div><div class="r sub">${lv?'Khám '+fmtDate(lv.date):'Chưa khám'}</div></button>`}).join('');
+  const due=Object.fromEntries(dueList(3).map(x=>[x.p.id,x.lv]));
+  const l=db.patients.filter(p=>(!!p.archived===!!view.arch)&&(!view.due||due[p.id])&&(!q||(p.name+' '+p.phone+' '+p.id).toLowerCase().includes(q)));
+  if(!l.length) return `<p class="empty">${view.due&&!q?'Không có bệnh nhân nào đến hạn tái khám.':q?'Không có bệnh nhân khớp "'+esc(view.q)+'".':'Chưa có bệnh nhân. Chọn "Thêm bệnh nhân" để tạo hồ sơ.'}</p>`;
+  return l.map(p=>{const vs=patVisits(p.id),lv=vs[vs.length-1];return `<button class="row" data-act="patient" data-id="${p.id}"><div><b>${esc(p.name)}</b><div class="sub">${p.id}, ${SEX[p.sex]||''}${age(p)?', '+age(p)+' tuổi':''}${p.phone?', '+esc(p.phone):''}</div></div><div class="r sub">${lv?'Khám '+fmtDate(lv.date)+', '+vs.length+' lần':'Chưa khám'}${due[p.id]?'<br><span class="tag '+dueInfo(due[p.id].followup).cls+'">'+dueInfo(due[p.id].followup).t+'</span>':''}</div></button>`}).join('');
 }
 function vPatient(){
   const p=patientOf(view.id); if(!p) return '<p class="empty">Không tìm thấy hồ sơ.</p>';
   const vs=db.visits.filter(v=>v.pid===p.id).reverse();
-  return `<div class="page-h"><h1>${esc(p.name)}</h1><div style="display:flex;gap:6px"><button class="btn ghost" data-act="patientModal" data-id="${p.id}">Sửa hồ sơ</button><button class="btn" data-act="newVisit" data-pid="${p.id}">Khám mới</button></div></div>
+  return `<div class="page-h"><h1>${esc(p.name)}</h1><div style="display:flex;gap:6px"><button class="btn ghost" data-act="patientModal" data-id="${p.id}">Sửa hồ sơ</button><button class="btn" data-act="newVisit" data-pid="${p.id}">${vs.length?'Tái khám':'Khám mới'}</button></div></div>
   <section class="card"><dl class="kv"><dt>Mã</dt><dd>${p.id}</dd><dt>Giới, tuổi</dt><dd>${SEX[p.sex]||'—'}${age(p)?', '+age(p)+' tuổi (sinh '+p.yob+')':''}</dd><dt>Điện thoại</dt><dd>${esc(p.phone)||'—'}</dd><dt>Địa chỉ</dt><dd>${esc(p.addr)||'—'}</dd><dt>Tiền sử</dt><dd>${esc(p.history)||'—'}</dd><dt>Dị ứng</dt><dd>${p.allergy?'<span class="bad-t">'+esc(p.allergy)+'</span>':'—'}</dd></dl></section>
+  ${patSummary(p.id)}
   <section class="card"><h2>Lịch sử khám (${vs.length})</h2><div class="list">${vs.length?vs.map(visitRow).join(''):'<p class="empty">Chưa có lượt khám nào.</p>'}</div></section>
-  <button class="btn ghost" data-act="nav" data-to="patients">Quay lại danh sách</button>`;
+  ${vs.length?(p.archived?`<p class="sub">Hồ sơ này đang được lưu trữ (ẩn khỏi danh sách và lịch nhắc).</p><button class="btn ghost" data-act="patRestore" data-id="${p.id}">Khôi phục hồ sơ</button> `:`<p class="sub">Hồ sơ đã có lượt khám nên không xóa hẳn được. Bạn có thể lưu trữ để ẩn khỏi danh sách, dữ liệu vẫn được giữ.</p><button class="btn danger" data-act="patArchive" data-id="${p.id}">Lưu trữ hồ sơ</button> `):`<button class="btn danger" data-act="patDelete" data-id="${p.id}">Xóa hồ sơ</button> `}<button class="btn ghost" data-act="nav" data-to="patients">Quay lại danh sách</button>`;
 }
 function patientModal(id){
   const p=id?patientOf(id):{};
@@ -520,14 +535,16 @@ function patientModal(id){
   <div class="grid3">${fld('Năm sinh',`<input id="p-yob" type="number" inputmode="numeric" min="1900" max="2100" value="${esc(p.yob)}">`)}
   ${fld('Giới tính',`<select id="p-sex"><option value="nu" ${p.sex==='nu'?'selected':''}>Nữ</option><option value="nam" ${p.sex==='nam'?'selected':''}>Nam</option></select>`)}
   ${fld('Điện thoại',`<input id="p-phone" type="tel" value="${esc(p.phone)}">`)}</div>
-  ${fld('Địa chỉ',`<input id="p-addr" value="${esc(p.addr)}">`)}
+  ${fld('Nơi thường trú, tạm trú hoặc nơi ở hiện tại',`<input id="p-addr" value="${esc(p.addr)}">`)}
+  ${fld('Ngày sinh đầy đủ (cần cho trẻ dưới 72 tháng tuổi)',`<input id="p-dob" type="date" value="${esc(p.dob)}">`)}
+  <div class="grid2">${fld('Số định danh, CCCD hoặc hộ chiếu (nếu có)',`<input id="p-cccd" value="${esc(p.cccd)}">`)}${fld('Mã số bảo hiểm y tế (nếu có)',`<input id="p-bhyt" value="${esc(p.bhyt)}">`)}</div>
   ${fld('Tiền sử, bệnh nền',`<textarea id="p-history">${esc(p.history)}</textarea>`)}
   ${fld('Dị ứng, lưu ý khi dùng thuốc',`<input id="p-allergy" value="${esc(p.allergy)}">`)}
   <div class="actions"><button class="btn ghost" data-act="close">Hủy</button><button class="btn" data-act="savePatient" data-id="${id||''}">Lưu hồ sơ</button></div>`);
 }
 function savePatient(id){
   const name=$('#p-name').value.trim(); if(!name) return toast('Nhập họ tên bệnh nhân','err');
-  const data={name,yob:+$('#p-yob').value||'',sex:$('#p-sex').value,phone:$('#p-phone').value.trim(),addr:$('#p-addr').value.trim(),history:$('#p-history').value.trim(),allergy:$('#p-allergy').value.trim()};
+  const dobv=$('#p-dob').value;const data={name,dob:dobv,cccd:$('#p-cccd').value.trim(),bhyt:$('#p-bhyt').value.trim(),yob:dobv?+dobv.slice(0,4):(+$('#p-yob').value||''),sex:$('#p-sex').value,phone:$('#p-phone').value.trim(),addr:$('#p-addr').value.trim(),history:$('#p-history').value.trim(),allergy:$('#p-allergy').value.trim()};
   let p;
   if(id){p=patientOf(id);Object.assign(p,data)} else {p={id:nextId('bn','BN'),created:today(),...data};db.patients.push(p)}
   save();closeModal();toast('Đã lưu hồ sơ '+p.name);
@@ -537,7 +554,7 @@ function savePatient(id){
 
 /* ========== Khám bệnh ========== */
 function newDraft(pid,apptId){
-  return {pid:pid||'',apptId:apptId||'',date:today(),reason:'',vong:'',van:'',vanhoi:'',thiet:'',mach:[],tongue:[],coat:[],bp:'',pulse:'',temp:'',cdhd:'',bd:'',tb:'',bc:[],pt:'',rx:[],doses:7,usage:'Ngày 1 thang, sắc uống 2 lần (sáng, chiều), uống ấm sau ăn.',procs:[],advice:'',followup:'',fee:db.clinic.fee||0};
+  return {pid:pid||'',apptId:apptId||'',date:today(),reason:'',vong:'',van:'',vanhoi:'',thiet:'',mach:[],tongue:[],coat:[],bp:'',pulse:'',temp:'',cdhd:'',bd:'',tb:'',bc:[],pt:'',rx:[],doses:7,usage:rxDef().drink,procs:[],advice:'',followup:'',progress:'',weight:'',guardian:'',brew:rxDef().brew,note:'',fee:db.clinic.fee||0};
 }
 function startVisit(pid,apptId){S.draft=newDraft(pid,apptId);go('visit')}
 function calc(d){
@@ -552,11 +569,14 @@ function vVisit(){
   return `<div class="page-h"><h1>Khám bệnh</h1></div>
   <section class="card"><h2>1. Bệnh nhân</h2>
     <div class="grid2">
-      ${fld('Bệnh nhân',`<select id="f-pid"><option value="">Chọn bệnh nhân…</option>${db.patients.map(p=>`<option value="${p.id}" ${d.pid===p.id?'selected':''}>${esc(p.name)} (${p.id})</option>`).join('')}</select>`)}
+      ${fld('Bệnh nhân',`<select id="f-pid"><option value="">Chọn bệnh nhân…</option>${db.patients.filter(p=>!p.archived||d.pid===p.id).map(p=>`<option value="${p.id}" ${d.pid===p.id?'selected':''}>${esc(p.name)} (${p.id})</option>`).join('')}</select>`)}
       ${fld('Ngày khám',`<input id="f-date" type="date" value="${d.date}">`)}
     </div>
     <button class="btn ghost sm" data-act="patientModal">Thêm bệnh nhân mới</button>
     <div id="allergy-note" class="sub" style="margin-top:6px">${allergyNote(d.pid)}</div>
+    <div id="prev-card">${prevCardHtml(d.pid)}</div>
+    ${fld('Diễn tiến so với lần khám trước',`<select id="f-progress"><option value="">Không áp dụng (khám lần đầu)</option>${PROG.map(x=>`<option ${d.progress===x?'selected':''}>${x}</option>`).join('')}</select>`)}
+    <div class="grid2">${fld('Cân nặng (kg), bắt buộc với trẻ dưới 72 tháng tuổi',`<input id="f-weight" inputmode="decimal" value="${esc(d.weight)}">`)}${fld('Người đưa trẻ đến khám (trẻ dưới 72 tháng tuổi)',`<input id="f-guardian" value="${esc(d.guardian)}">`)}</div>
   </section>
   <section class="card"><h2>2. Tứ chẩn</h2>
     ${fld('Lý do khám, triệu chứng chính',`<textarea id="f-reason">${esc(d.reason)}</textarea>`)}
@@ -596,7 +616,9 @@ function vVisit(){
     <div class="grid2" style="margin-top:10px">
       ${fld('Số thang',`<input id="f-doses" type="number" inputmode="numeric" min="1" value="${d.doses}">`)}
     </div>
-    ${fld('Cách sắc và uống',`<textarea id="f-usage">${esc(d.usage)}</textarea>`)}
+    ${fld('Cách sắc thuốc',`<textarea id="f-brew">${esc(d.brew)}</textarea>`)}
+    ${fld('Cách uống, thời gian uống',`<textarea id="f-usage">${esc(d.usage)}</textarea>`)}
+    ${fld('Những điều cần lưu ý',`<textarea id="f-note">${esc(d.note)}</textarea>`)}
     <p class="sub" style="margin:0">Bài thuốc mẫu chỉ để tham khảo. Thầy thuốc cần gia giảm theo biện chứng của từng bệnh nhân.</p>
   </section>
   <section class="card"><h2>5. Thủ thuật</h2>
@@ -650,8 +672,8 @@ function refreshCalc(){
 function collectDraft(){
   const d=S.draft;if(!d||!$('#f-pid'))return;
   d.pid=$('#f-pid').value;d.date=$('#f-date').value;
-  ['reason','vong','van','vanhoi','thiet','bp','pulse','temp','cdhd','bd','tb','pt','usage','advice','followup'].forEach(k=>{const e=$('#f-'+k);if(e)d[k]=e.value});
-  d.doses=Math.max(1,+$('#f-doses').value||1);d.fee=+$('#f-fee').value||0;
+  ['reason','vong','van','vanhoi','thiet','bp','pulse','temp','cdhd','bd','tb','pt','usage','brew','note','weight','guardian','advice','followup'].forEach(k=>{const e=$('#f-'+k);if(e)d[k]=e.value});
+  d.doses=Math.max(1,+$('#f-doses').value||1);d.fee=+$('#f-fee').value||0;d.progress=$('#f-progress')?$('#f-progress').value:'';
   ['mach','tongue','coat','bc'].forEach(k=>{d[k]=$$(`input[name=${k}]:checked`).map(x=>x.value)});
 }
 function saveVisit(){
@@ -669,10 +691,12 @@ function saveVisit(){
   }
   const merged={};rx.forEach(r=>{if(merged[r.hid]){merged[r.hid].g+=r.g}else merged[r.hid]={...r}});
   const rxFinal=Object.values(merged);
+  const probs=ttCheck(d,rxFinal);
+  if(probs.length){openModal(`<h2>Đơn thuốc chưa đạt yêu cầu theo Thông tư 55/2025/TT-BYT</h2><ul>${probs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="actions"><button class="btn" data-act="close">Quay lại sửa</button></div>`);return}
   for(const r of rxFinal){const h=db.herbs.find(x=>x.id===r.hid);if(r.g*d.doses>h.stock) return toast(`${h.name} không đủ tồn kho`,'err')}
   rxFinal.forEach(r=>{db.herbs.find(x=>x.id===r.hid).stock-=r.g*d.doses});
   const vid=nextId('kb','KB'),hid=nextId('hd','HD');
-  const v={id:vid,pid:d.pid,date:d.date,reason:d.reason,vong:d.vong,van:d.van,vanhoi:d.vanhoi,thiet:d.thiet,mach:d.mach,tongue:d.tongue,coat:d.coat,bp:d.bp,pulse:d.pulse,temp:d.temp,cdhd:d.cdhd,bd:d.bd,tb:d.tb,bc:d.bc,pt:d.pt,rx:rxFinal,doses:d.doses,usage:d.usage,procs:d.procs,advice:d.advice,followup:d.followup,fee:c.fee,invoiceId:hid,total:c.total};
+  const v={id:vid,pid:d.pid,date:d.date,reason:d.reason,vong:d.vong,van:d.van,vanhoi:d.vanhoi,thiet:d.thiet,mach:d.mach,tongue:d.tongue,coat:d.coat,bp:d.bp,pulse:d.pulse,temp:d.temp,cdhd:d.cdhd,bd:d.bd,tb:d.tb,bc:d.bc,pt:d.pt,rx:rxFinal,doses:d.doses,usage:d.usage,brew:d.brew,note:d.note,weight:d.weight,guardian:d.guardian,rxCode:genRxCode(),procs:d.procs,advice:d.advice,followup:d.followup,progress:d.progress||'',fee:c.fee,invoiceId:hid,total:c.total};
   db.visits.push(v);
   db.invoices.push({id:hid,vid,pid:d.pid,date:d.date,herbs:c.herbs,procs:c.procs,fee:c.fee,total:c.total,paid:false});
   if(d.apptId){const a=db.appts.find(x=>x.id===d.apptId);if(a)a.status='xong'}
@@ -708,13 +732,14 @@ function herbModal(id){
   openModal(`<h2>${id?esc(h.name):'Thêm vị thuốc'}</h2>
   <div class="grid2">${fld('Tên vị thuốc',`<input id="h-name" value="${esc(h.name)}">`)}${fld('Nhóm',`<input id="h-group" value="${esc(h.group)}" placeholder="Ví dụ: Bổ khí">`)}</div>
   <div class="grid3">${fld('Giá bán (đ/g)',`<input id="h-price" type="number" inputmode="numeric" min="0" value="${h.price??''}">`)}${fld('Tồn kho (g)',`<input id="h-stock" type="number" inputmode="numeric" min="0" value="${h.stock??0}">`)}${fld('Cảnh báo khi còn (g)',`<input id="h-min" type="number" inputmode="numeric" min="0" value="${h.min??500}">`)}</div>
+  <label class="chk"><input type="checkbox" id="h-toxic" ${h.toxic?'checked':''}> Dược liệu độc (thuộc Danh mục theo Thông tư 13/2024/TT-BYT)</label>
   ${id?fld('Nhập thêm (g)',`<input id="h-add" type="number" inputmode="numeric" min="0" placeholder="Số gram vừa nhập kho">`):''}
   <div class="actions">${id?`<button class="btn danger" data-act="delHerb" data-id="${id}">Xóa</button>`:''}<button class="btn ghost" data-act="close">Hủy</button><button class="btn" data-act="saveHerb" data-id="${id||''}">Lưu</button></div>`);
 }
 function saveHerb(id){
   const name=$('#h-name').value.trim();if(!name) return toast('Nhập tên vị thuốc','err');
   const dup=db.herbs.find(h=>h.name.toLowerCase()===name.toLowerCase()&&h.id!==id);if(dup) return toast('Vị thuốc này đã có trong kho','err');
-  const data={name,group:$('#h-group').value.trim()||'Khác',price:+$('#h-price').value||0,stock:(+$('#h-stock').value||0)+(+($('#h-add')?.value)||0),min:+$('#h-min').value||0};
+  const data={name,group:$('#h-group').value.trim()||'Khác',price:+$('#h-price').value||0,stock:(+$('#h-stock').value||0)+(+($('#h-add')?.value)||0),min:+$('#h-min').value||0,toxic:$('#h-toxic').checked};
   if(id)Object.assign(db.herbs.find(h=>h.id===id),data);else db.herbs.push({id:nextId('h','H'),...data});
   save();closeModal();toast('Đã lưu '+name);render();
 }
@@ -730,7 +755,7 @@ function vAppts(){
 }
 function apptModal(){
   openModal(`<h2>Thêm lịch hẹn</h2>
-  ${fld('Bệnh nhân đã có hồ sơ',`<select id="a-pid"><option value="">Khách mới (nhập tên bên dưới)</option>${db.patients.map(p=>`<option value="${p.id}">${esc(p.name)} (${p.id})</option>`).join('')}</select>`)}
+  ${fld('Bệnh nhân đã có hồ sơ',`<select id="a-pid"><option value="">Khách mới (nhập tên bên dưới)</option>${db.patients.filter(p=>!p.archived).map(p=>`<option value="${p.id}">${esc(p.name)} (${p.id})</option>`).join('')}</select>`)}
   <div class="grid2">${fld('Họ tên (nếu khách mới)',`<input id="a-name">`)}${fld('Điện thoại',`<input id="a-phone" type="tel">`)}</div>
   <div class="grid2">${fld('Ngày',`<input id="a-date" type="date" value="${view.date||today()}">`)}${fld('Giờ',`<input id="a-time" type="time" value="08:00">`)}</div>
   ${fld('Ghi chú',`<input id="a-note" placeholder="Khám lần đầu, tái khám, châm cứu…">`)}
@@ -774,7 +799,7 @@ function vSettings(){
   <section class="card"><h2>Thông tin phòng khám</h2>
     ${fld('Tên phòng khám',`<input id="s-name" value="${esc(c.name)}">`)}
     <div class="grid2">${fld('Địa chỉ',`<input id="s-addr" value="${esc(c.address)}">`)}${fld('Điện thoại',`<input id="s-phone" value="${esc(c.phone)}">`)}</div>
-    <div class="grid2">${fld('Thầy thuốc phụ trách',`<input id="s-doctor" value="${esc(c.doctor)}">`)}${fld('Công khám mặc định (đ)',`<input id="s-fee" type="number" inputmode="numeric" value="${c.fee}">`)}</div>
+    <div class="grid2">${fld('Thầy thuốc phụ trách',`<input id="s-doctor" value="${esc(c.doctor)}">`)}${fld('Mã cơ sở KCB (5 ký tự, in trong mã đơn thuốc)',`<input id="s-fac" maxlength="5" value="${esc(c.facCode||'')}">`)}${fld('Công khám mặc định (đ)',`<input id="s-fee" type="number" inputmode="numeric" value="${c.fee}">`)}</div>
   </section>
   <section class="card"><h2>Logo và mẫu đơn thuốc</h2>
     <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="logo-prev">${c.logo?`<img src="${c.logo}" alt="Logo hiện tại">`:'<span class="sub">Chưa có logo</span>'}</div><button class="btn" data-act="prModal">Chỉnh logo và mẫu đơn</button></div>
@@ -784,10 +809,11 @@ function vSettings(){
   <div class="actions" style="margin:0 0 12px"><button class="btn" data-act="saveSettings">Lưu cài đặt</button></div>
   <section class="card"><h2>Sao lưu dữ liệu</h2><p class="sub" style="margin-top:0">Sao chép đoạn mã bên dưới và lưu vào nơi an toàn. Khi cần, dán lại vào ô này để khôi phục.</p><textarea id="s-backup" style="min-height:110px;font-size:.78rem" aria-label="Dữ liệu sao lưu">${esc(JSON.stringify(db))}</textarea>
   <div class="actions"><button class="btn ghost" data-act="copyBackup">Sao chép</button><button class="btn" data-act="importData">Khôi phục từ nội dung trên</button></div></section>
+  <section class="card"><h2>Bắt đầu dùng thật</h2><p class="sub" style="margin-top:0">Xóa toàn bộ bệnh nhân, lượt khám, hóa đơn và lịch hẹn (kể cả dữ liệu mẫu). Giữ nguyên thông tin phòng khám, kho thuốc, bảng giá và ngân hàng dữ liệu. Nên sao lưu trước.</p><button class="btn danger" data-act="clearPatients">Xóa toàn bộ dữ liệu bệnh nhân</button></section>
   <section class="card"><h2>Đặt lại</h2><p class="sub" style="margin-top:0">Xóa toàn bộ dữ liệu hiện tại và quay về dữ liệu mẫu.</p><button class="btn danger" data-act="resetData">Đặt lại dữ liệu mẫu</button></section>`;
 }
 function saveSettings(){
-  const c=db.clinic;c.name=$('#s-name').value.trim()||c.name;c.address=$('#s-addr').value.trim();c.phone=$('#s-phone').value.trim();c.doctor=$('#s-doctor').value.trim();c.fee=+$('#s-fee').value||0;
+  const c=db.clinic;c.name=$('#s-name').value.trim()||c.name;c.address=$('#s-addr').value.trim();c.phone=$('#s-phone').value.trim();c.doctor=$('#s-doctor').value.trim();c.fee=+$('#s-fee').value||0;c.facCode=($('#s-fac')?$('#s-fac').value:'').replace(/[^0-9A-Za-z]/g,'').slice(0,5);
   const rows=$$('#set-procs .rx-row');
   db.procedures=rows.map((r,i)=>({id:db.procedures[i]?.id||'T'+Date.now()+i,name:$('[data-sp=name]',r).value.trim(),price:+$('[data-sp=price]',r).value||0})).filter(p=>p.name);
   save();toast('Đã lưu cài đặt');render();
@@ -938,19 +964,19 @@ document.addEventListener('change',e=>{
     $('#rx').innerHTML=rxHtml();
     if(h)$(`#rx input[data-rx=g][data-i="${i}"]`)?.focus();
   }
-  else if(t.id==='f-pid'){S.draft.pid=t.value;$('#allergy-note').innerHTML=allergyNote(t.value);refreshCalc()}
+  else if(t.id==='f-pid'){S.draft.pid=t.value;$('#allergy-note').innerHTML=allergyNote(t.value);$('#prev-card').innerHTML=prevCardHtml(t.value);refreshCalc()}
   else if(t.id==='appt-date'){view.date=t.value||today();render()}
 });
 
 /* ========== Mẫu đơn thuốc, logo và tùy chỉnh bản in ========== */
-const PR_DEF={paper:'A5',showLogo:true,logoSize:70,logoPos:'left',title:'ĐƠN THUỐC',tagline:'',cols:2,fs:11,tuchan:true,vitals:true,procs:true,price:false,follow:true,sign:'Thầy thuốc khám bệnh',footer:'Khám lại xin mang theo đơn này.'};
+const PR_DEF={mode:'tt55',paper:'A5',showLogo:true,logoSize:70,logoPos:'left',title:'ĐƠN THUỐC',tagline:'',cols:2,fs:11,tuchan:true,vitals:true,procs:true,price:false,follow:true,sign:'Thầy thuốc khám bệnh',footer:'Khám lại xin mang theo đơn này.'};
 const pr=()=>Object.assign({},PR_DEF,(db&&db.clinic&&db.clinic.print)||{});
 function applyPageStyle(){
   let el=$('#page-style');
   if(!el){el=document.createElement('style');el.id='page-style';document.head.appendChild(el)}
   el.textContent='@page{size:'+pr().paper+' portrait;margin:10mm}';
 }
-function rxSheet(v){
+function rxSheetCustom(v){
   const o=pr(),c=db.clinic,p=patientOf(v.pid)||{name:'(đã xóa)'};
   const inv=db.invoices.find(i=>i.id===v.invoiceId);
   const gsum=v.rx.reduce((a,r)=>a+r.g,0);
@@ -970,8 +996,8 @@ function rxSheet(v){
     <div class="rx-title">${esc(o.title)}</div>
     <p><b>Họ tên:</b> ${esc(p.name)}${age(p)?' &nbsp; <b>Tuổi:</b> '+age(p):''}${SEX[p.sex]?' &nbsp; <b>Giới:</b> '+SEX[p.sex]:''}</p>
     ${P('Địa chỉ',p.addr)}
-    <p><b>Mã BN:</b> ${esc(v.pid)} &nbsp; <b>Ngày khám:</b> ${fmtDate(v.date)}</p>
-    ${P('Lý do khám',v.reason)}${tuchan}${vit}${dx}${herbs}${procs}${P('Dặn dò',v.advice)}${follow}
+    <p><b>Mã BN:</b> ${esc(v.pid)} &nbsp; <b>Ngày khám:</b> ${fmtDate(v.date)} &nbsp; <b>Lần khám:</b> ${visitSeq(v)}</p>
+    ${P('Lý do khám',v.reason)}${P('Diễn tiến so với lần trước',v.progress)}${tuchan}${vit}${dx}${herbs}${procs}${P('Dặn dò',v.advice)}${follow}
     <div class="rx-sign"><div class="foot">${esc(o.footer)}</div><div class="rx-sig"><div>Ngày ${esc(dd)} tháng ${esc(mm)} năm ${esc(yy)}</div><div><b>${esc(o.sign)}</b></div><div class="space"></div><div>${esc(c.doctor)}</div></div></div>
   </div>`;
 }
@@ -981,6 +1007,8 @@ function prModal(){
   const sel=(id,opts,val)=>`<select id="${id}">${opts.map(([v,l])=>`<option value="${v}" ${String(val)===String(v)?'selected':''}>${l}</option>`).join('')}</select>`;
   const chk=(id,label,v)=>`<label class="chk"><input type="checkbox" id="${id}" ${v?'checked':''}> ${label}</label>`;
   openModal(`<h2>Logo và mẫu đơn thuốc</h2>
+  ${fld('Mẫu đơn thuốc',sel('pr-mode',[['tt55','Theo Thông tư 55/2025/TT-BYT (Phụ lục I, đơn thuốc thang)'],['custom','Mẫu tự thiết kế']],o.mode))}
+  <p class="sub" style="margin-top:-4px">Mẫu theo Thông tư có nội dung cố định theo quy định. Các lựa chọn về tiêu đề, tứ chẩn, mạch lưỡi, thủ thuật, tiền thuốc chỉ áp dụng cho mẫu tự thiết kế.</p>
   <div class="fld"><span>Logo phòng khám</span>
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
       <div id="pr-logo-prev" class="logo-prev">${c.logo?`<img src="${c.logo}" alt="Logo hiện tại">`:'<span class="sub">Chưa có logo</span>'}</div>
@@ -1003,6 +1031,8 @@ function prModal(){
   <div class="fld"><span>Nội dung hiện trên đơn</span>
     ${chk('pr-showLogo','Hiện logo',o.showLogo)}${chk('pr-tuchan','Tứ chẩn và bát cương',o.tuchan)}${chk('pr-vitals','Mạch, lưỡi, sinh hiệu',o.vitals)}${chk('pr-procs','Thủ thuật',o.procs)}${chk('pr-follow','Ngày tái khám',o.follow)}${chk('pr-price','Tiền thuốc và tổng thanh toán',o.price)}
   </div>
+  ${fld('Cách sắc thuốc mặc định (điền sẵn vào phiếu khám mới)',`<textarea id="pr-brew">${esc(rxDef().brew)}</textarea>`)}
+  ${fld('Cách uống mặc định',`<textarea id="pr-drink">${esc(rxDef().drink)}</textarea>`)}
   ${fld('Lời dặn cuối đơn',`<textarea id="pr-footer">${esc(o.footer)}</textarea>`)}
   ${fld('Chức danh ở phần chữ ký',`<input id="pr-sign" value="${esc(o.sign)}">`)}
   <p class="sub">Tên thầy thuốc ở cuối đơn lấy từ Cài đặt, mục Thông tin phòng khám. Sau khi lưu, mở đơn thuốc và bấm In để xem bản in hoặc lưu PDF.</p>
@@ -1011,11 +1041,12 @@ function prModal(){
 function prSave(){
   const g=id=>$('#'+id);
   db.clinic.print={
-    paper:g('pr-paper').value,showLogo:g('pr-showLogo').checked,logoSize:+g('pr-logoSize').value,logoPos:g('pr-logoPos').value,
+    mode:g('pr-mode').value,paper:g('pr-paper').value,showLogo:g('pr-showLogo').checked,logoSize:+g('pr-logoSize').value,logoPos:g('pr-logoPos').value,
     title:g('pr-title').value.trim()||'ĐƠN THUỐC',tagline:g('pr-tagline').value.trim(),cols:+g('pr-cols').value,fs:+g('pr-fs').value,
     tuchan:g('pr-tuchan').checked,vitals:g('pr-vitals').checked,procs:g('pr-procs').checked,price:g('pr-price').checked,follow:g('pr-follow').checked,
     sign:g('pr-sign').value.trim(),footer:g('pr-footer').value.trim()
   };
+  db.clinic.rxDef={brew:g('pr-brew').value.trim(),drink:g('pr-drink').value.trim()};
   save();closeModal();toast('Đã lưu mẫu đơn thuốc');render();
 }
 function prLogoLoad(file){
@@ -1048,6 +1079,195 @@ Object.assign(A,{
   prLogoDel:()=>{delete db.clinic.logo;save();const pv=$('#pr-logo-prev');if(pv)pv.innerHTML='<span class="sub">Chưa có logo</span>';toast('Đã xóa logo')}
 });
 document.addEventListener('change',e=>{if(e.target.id==='pr-logo'){prLogoLoad(e.target.files[0]);e.target.value=''}});
+
+/* ========== Theo dõi bệnh nhân khám lại nhiều lần ========== */
+const PROG=['Đỡ nhiều','Đỡ','Không thay đổi','Nặng hơn'];
+const PROG_CLS={'Đỡ nhiều':'','Đỡ':'','Không thay đổi':'warn','Nặng hơn':'bad'};
+const patVisits=pid=>db.visits.filter(v=>v.pid===pid);
+const visitSeq=v=>patVisits(v.pid).indexOf(v)+1;
+const addDays=(iso,n)=>{const [y,m,d]=iso.split('-').map(Number);const t=new Date(y,m-1,d+n);return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())};
+const dayDiff=(a,b)=>Math.round((new Date(a+'T00:00:00')-new Date(b+'T00:00:00'))/86400000);
+function dueInfo(followup){
+  const n=dayDiff(followup,today());
+  if(n<0)return {t:'Quá hạn '+(-n)+' ngày',cls:'bad'};
+  if(n===0)return {t:'Hẹn hôm nay',cls:'warn'};
+  return {t:'Còn '+n+' ngày',cls:n<=3?'warn':''};
+}
+function dueList(days){
+  const lim=addDays(today(),days);
+  return db.patients.filter(p=>!p.archived).map(p=>{
+    const vs=patVisits(p.id),lv=vs[vs.length-1];
+    if(!lv||!lv.followup||lv.followup>lim)return null;
+    return {p,lv};
+  }).filter(Boolean).sort((a,b)=>a.lv.followup.localeCompare(b.lv.followup));
+}
+function dueCard(){
+  const l=dueList(3);
+  return `<section class="card"><h2>Cần tái khám (quá hạn hoặc trong 3 ngày tới)</h2><div class="list">${l.length?l.map(({p,lv})=>{const di=dueInfo(lv.followup);return `<div class="row static"><div><b>${esc(p.name)}</b><div class="sub">Hẹn ${fmtDate(lv.followup)}, <span class="tag ${di.cls}">${di.t}</span></div></div><div style="display:flex;gap:6px">${p.phone?`<a class="btn sm ghost" href="tel:${esc(p.phone.replace(/\s/g,''))}">Gọi</a>`:''}<button class="btn sm" data-act="newVisit" data-pid="${p.id}">Khám</button></div></div>`}).join(''):'<p class="empty">Không có bệnh nhân nào đến hạn tái khám.</p>'}</div></section>`;
+}
+function patSummary(pid){
+  const vs=patVisits(pid);
+  if(!vs.length)return '';
+  const lv=vs[vs.length-1];
+  const trail=vs.map((v,i)=>({n:i+1,p:v.progress})).filter(x=>x.p).slice(-6);
+  const fu=lv.followup?`${fmtDate(lv.followup)} <span class="tag ${dueInfo(lv.followup).cls}">${dueInfo(lv.followup).t}</span>`:'Chưa hẹn';
+  return `<section class="card"><h2>Theo dõi điều trị</h2><dl class="kv">
+    <dt>Số lần khám</dt><dd>${vs.length}</dd>
+    <dt>Khám lần đầu</dt><dd>${fmtDate(vs[0].date)}</dd>
+    <dt>Lần gần nhất</dt><dd>${fmtDate(lv.date)}</dd>
+    <dt>Hẹn tái khám</dt><dd>${fu}</dd>
+    <dt>Diễn tiến</dt><dd>${trail.length?trail.map(x=>`Lần ${x.n}: <span class="tag ${PROG_CLS[x.p]||''}">${esc(x.p)}</span>`).join(' '):'Chưa ghi nhận'}</dd>
+  </dl></section>`;
+}
+function prevCardHtml(pid){
+  const vs=patVisits(pid);
+  if(!pid||!vs.length)return '';
+  const v=vs[vs.length-1],n=vs.length;
+  const R=(l,x)=>x&&String(x).trim()?`<p><b>${l}:</b> ${esc(x)}</p>`:'';
+  const rxt=v.rx&&v.rx.length?v.rx.map(r=>r.name+' '+r.g).join(', ')+' ('+v.doses+' thang)':'';
+  return `<div class="prev"><div class="prev-h"><b>Lần khám trước: lần ${n}, ngày ${fmtDate(v.date)}</b><span class="tag">Lần khám này là lần ${n+1}</span></div>
+    ${R('Lý do khám',v.reason)}${R('Chẩn đoán',[v.bd,v.tb].filter(Boolean).join(', '))}${R('Pháp trị',v.pt)}${R('Thang thuốc',rxt)}${R('Dặn dò',v.advice)}${v.followup?R('Hẹn tái khám',fmtDate(v.followup)):''}
+    <div class="actions" style="justify-content:flex-start;margin-top:8px"><button type="button" class="btn ghost sm" data-act="applyPrev" data-id="${v.id}">Chép chẩn đoán và đơn lần trước</button></div></div>`;
+}
+Object.assign(A,{
+  patFilter:d=>{view.due=d.f==='due';view.arch=d.f==='arch';render()},
+  applyPrev:d=>{
+    collectDraft();
+    const v=db.visits.find(x=>x.id===d.id);if(!v)return;
+    const D=S.draft;
+    D.bd=v.bd||'';D.tb=v.tb||'';D.bc=[...(v.bc||[])];D.pt=v.pt||'';D.cdhd=v.cdhd||'';
+    D.rx=(v.rx||[]).map(r=>({name:r.name,g:r.g}));D.doses=v.doses||D.doses;D.usage=v.usage||D.usage;
+    D.procs=(v.procs||[]).map(p=>{const cur=db.procedures.find(x=>x.name===p.name);return {name:p.name,price:cur?cur.price:p.price,qty:p.qty}});
+    view={name:'visit'};render();
+    toast('Đã chép chẩn đoán và đơn lần trước. Hãy gia giảm theo diễn tiến lần này.');
+  }
+});
+
+/* ========== Đơn thuốc thang theo Thông tư 55/2025/TT-BYT (Phụ lục I) ========== */
+const RX_DEF={brew:'Sắc với nước, đun sôi rồi hạ nhỏ lửa, sắc lấy nước uống.',drink:'Sắc uống ngày 01 thang, chia 02 lần sáng và chiều, uống sau ăn.'};
+const rxDef=()=>Object.assign({},RX_DEF,db.clinic.rxDef||{});
+const z2=n=>String(n).padStart(2,'0');
+function fmtMass(g){g=+g;const s=Number.isInteger(g)?String(g):String(g).replace('.',',');return g<10?'0'+s:s}
+const DIG=['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín'];
+function viInt(n){
+  n=Math.floor(n);
+  if(n>999)return String(n);
+  if(n<10)return DIG[n];
+  if(n<20)return 'mười'+(n%10?' '+(n%10===5?'lăm':DIG[n%10]):'');
+  if(n<100){const t=Math.floor(n/10),u=n%10;return DIG[t]+' mươi'+(u?' '+(u===1?'mốt':u===5?'lăm':DIG[u]):'')}
+  const h=Math.floor(n/100),r=n%100;
+  return DIG[h]+' trăm'+(r?(r<10?' lẻ '+DIG[r]:' '+viInt(r)):'');
+}
+function viMass(g){g=+g;const ip=Math.floor(g),fr=Math.round((g-ip)*10);return viInt(ip)+(fr?' phẩy '+DIG[fr]:'')+' gam'}
+function ageMonths(p,onDate){
+  const ref=new Date((onDate||today())+'T00:00:00');
+  if(p.dob){const b=new Date(p.dob+'T00:00:00');let m=(ref.getFullYear()-b.getFullYear())*12+ref.getMonth()-b.getMonth();if(ref.getDate()<b.getDate())m--;return Math.max(0,m)}
+  if(p.yob)return (ref.getFullYear()-p.yob)*12;
+  return null;
+}
+const isYoung=(p,date)=>{const m=ageMonths(p,date);return m!==null&&m<72};
+function genRxCode(){
+  const fac=String(db.clinic.facCode||'').replace(/[^0-9A-Za-z]/g,'').toLowerCase().slice(0,5).padEnd(5,'0');
+  const al='0123456789abcdefghijklmnopqrstuvwxyz';
+  let code;
+  do{let r='';for(let i=0;i<7;i++)r+=al[Math.floor(Math.random()*36)];code=fac+r+'-T'}while(db.visits.some(v=>v.rxCode===code));
+  return code;
+}
+function ttCheck(d,rx){
+  const e=[],p=patientOf(d.pid);
+  if(!(d.cdhd||'').trim()&&!(d.bd||'').trim())e.push('Chưa ghi chẩn đoán.');
+  if(p&&!(p.addr||'').trim())e.push('Hồ sơ bệnh nhân chưa có nơi thường trú, tạm trú hoặc nơi ở hiện tại. Hãy bổ sung ở hồ sơ bệnh nhân.');
+  if(rx.length){
+    if(!(+d.doses>0))e.push('Chưa ghi số thang.');
+    if(!(d.brew||'').trim())e.push('Chưa ghi cách sắc thuốc.');
+    if(!(d.usage||'').trim())e.push('Chưa ghi cách uống và thời gian uống.');
+    if(+d.doses>30)e.push('Thuốc thang điều trị ngoại trú mỗi lần kê tối đa 30 ngày (tương ứng 30 thang nếu dùng ngày 01 thang).');
+    const toxic=rx.filter(r=>{const h=db.herbs.find(x=>x.id===r.hid);return h&&h.toxic});
+    if(toxic.length&&+d.doses>5)e.push('Đơn có dược liệu độc ('+toxic.map(r=>r.name).join(', ')+') chỉ được kê tối đa 05 ngày mỗi lần.');
+  }
+  if(p&&isYoung(p,d.date)){
+    if(!(+d.weight>0))e.push('Trẻ dưới 72 tháng tuổi: phải ghi cân nặng.');
+    if(!(d.guardian||'').trim())e.push('Trẻ dưới 72 tháng tuổi: phải ghi họ tên người đưa trẻ đến khám bệnh.');
+  }
+  return e;
+}
+function rxSheetTT55(v){
+  const o=pr(),c=db.clinic,p=patientOf(v.pid)||{name:'(đã xóa)'};
+  if(!v.rxCode){v.rxCode=genRxCode();save()}
+  const young=isYoung(p,v.date),months=ageMonths(p,v.date);
+  const [yy,mm,dd]=String(v.date||'').split('-');
+  const doses=+v.doses||1;
+  const end=addDays(v.date,doses-1),[ey,em,ed]=end.split('-');
+  const dob=p.dob?fmtDate(p.dob):(p.yob?'...../...../'+p.yob:'...../...../........');
+  const dash='………………';
+  const cb=on=>on?'&#9745;':'&#9744;';
+  const dx=[v.cdhd,[v.bd,v.tb].filter(Boolean).join(', ')].filter(Boolean).join('; ');
+  const rows=(v.rx||[]).map((r,i)=>{
+    const h=db.herbs.find(x=>x.id===r.hid),toxic=h&&h.toxic;
+    const mass=toxic?fmtMass(r.g)+' ('+viMass(r.g).replace(' gam','')+')':fmtMass(r.g);
+    return `<tr><td class="n">${i+1}</td><td>${esc(r.name)}</td><td class="n">${mass}</td><td class="n">g</td><td>${toxic?'Dược liệu độc':''}</td></tr>`;
+  }).join('');
+  const logo=o.showLogo&&c.logo?`<img class="rx-logo" src="${c.logo}" alt="Logo ${esc(c.name)}" style="height:${o.logoSize}px">`:'';
+  const warn=[];
+  if(!String(c.facCode||'').trim())warn.push('Chưa nhập mã cơ sở khám bệnh, chữa bệnh (5 ký tự) trong Cài đặt, nên mã đơn thuốc chưa đúng quy định.');
+  if(!String(c.doctor||'').trim())warn.push('Chưa nhập tên người kê đơn trong Cài đặt.');
+  const brew=v.brew||'',drink=v.drink||v.usage||'';
+  return `${warn.length?`<div class="warnbox noprint">${warn.map(esc).join('<br>')}</div>`:''}
+  <div class="rx-sheet ${o.paper}" style="font-size:${o.fs}pt">
+    <div class="rx-code">Mã đơn thuốc: <b>${esc(v.rxCode)}</b></div>
+    <div class="rx-head ${o.logoPos==='center'?'center':''}" style="border-bottom:0">${logo}<div class="rx-clinic" style="text-align:left"><div><b style="display:inline;font-size:1em">Tên đơn vị:</b> ${esc(c.name)}</div><div>Địa chỉ: ${esc(c.address)}</div><div>Điện thoại: ${esc(c.phone)||dash}</div></div></div>
+    <div class="rx-title" style="margin-bottom:0">ĐƠN THUỐC</div>
+    <div style="text-align:center;margin-bottom:6px">(Dành cho kê đơn thuốc thang)</div>
+    <p><b>Họ tên:</b> ${esc(p.name)}</p>
+    <p>Số định danh cá nhân/số căn cước công dân/số căn cước/số hộ chiếu của người bệnh (nếu có): ${esc(p.cccd)||dash}</p>
+    <p>Ngày sinh: ${dob} &nbsp; Cân nặng: ${v.weight?esc(v.weight)+' kg':dash}${young&&months!==null?' ('+months+' tháng tuổi)':''} &nbsp; Giới tính: ${cb(p.sex==='nam')} Nam ${cb(p.sex==='nu')} Nữ</p>
+    <p>Mã số bảo hiểm y tế (nếu có): ${esc(p.bhyt)||dash}</p>
+    <p>Nơi thường trú/nơi tạm trú/nơi ở hiện tại: ${esc(p.addr)||dash}</p>
+    <p>Số điện thoại liên hệ: ${esc(p.phone)||dash}</p>
+    <p><b>Chẩn đoán:</b> ${esc(dx)||dash}</p>
+    <p>Thuốc sử dụng từ ngày ${dd} tháng ${mm} năm ${yy} đến ngày ${ed} tháng ${em} năm ${ey}</p>
+    <table class="rx-tbl"><thead><tr><th class="n">TT</th><th>Tên vị thuốc cổ truyền</th><th class="n">Khối lượng</th><th class="n">Đơn vị tính</th><th>Ghi chú</th></tr></thead><tbody>${rows||'<tr><td colspan="5">Không có vị thuốc</td></tr>'}</tbody></table>
+    <p><b>Số thang:</b> ${z2(doses)} (ngày 01 thang x ${z2(doses)} ngày)</p>
+    <p><b>Hướng dẫn sử dụng:</b></p>
+    <p>Cách sắc thuốc: ${esc(brew)||dash}</p>
+    <p>Cách uống: ${esc(drink)||dash}</p>
+    <p>Những điều cần lưu ý: ${esc(v.note)||dash}</p>
+    <p>Lời dặn: ${esc(v.advice)||dash}. Đơn thuốc có giá trị mua, lĩnh thuốc trong 05 ngày kể từ ngày kê đơn.</p>
+    <p>Hẹn ngày khám lại (nếu cần thiết): ${v.followup?fmtDate(v.followup):dash}</p>
+    <div class="rx-sign3">
+      <div class="rx-sig"><div>&nbsp;</div><div><b>Người bệnh</b></div><div class="rx-sm">(ký và ghi rõ họ tên)</div></div>
+      <div class="rx-sig"><div>&nbsp;</div><div><b>Người cấp phát</b></div><div class="rx-sm">(ký và ghi rõ họ tên)</div></div>
+      <div class="rx-sig"><div><i>..........., ngày ${dd} tháng ${mm} năm ${yy}</i></div><div><b>Người kê đơn</b></div><div class="rx-sm">(ký và ghi rõ họ tên)</div><div class="space"></div><div>${esc(c.doctor)}</div></div>
+    </div>
+    <p class="rx-sm" style="margin-top:10px">- Khám bệnh lại xin mang theo đơn này.</p>
+    ${young?`<p class="rx-sm">- Họ và tên người đưa trẻ đến khám bệnh, chữa bệnh: ${esc(v.guardian)||dash}</p>`:''}
+  </div>`;
+}
+function rxSheet(v){return pr().mode==='custom'?rxSheetCustom(v):rxSheetTT55(v)}
+/* ========== Xóa, lưu trữ hồ sơ bệnh nhân ========== */
+Object.assign(A,{
+  patDelete:d=>{
+    const p=patientOf(d.id);if(!p)return;
+    if(patVisits(p.id).length)return toast('Hồ sơ đã có lượt khám nên không xóa hẳn được','err');
+    ask('Xóa hồ sơ '+p.name+'? Không thể hoàn tác.',()=>{
+      db.patients=db.patients.filter(x=>x.id!==p.id);
+      db.appts=db.appts.filter(a=>a.pid!==p.id);
+      save();toast('Đã xóa hồ sơ '+p.name);go('patients');
+    },'Xóa hồ sơ');
+  },
+  patArchive:d=>{
+    const p=patientOf(d.id);if(!p)return;
+    ask('Lưu trữ hồ sơ '+p.name+'? Hồ sơ sẽ ẩn khỏi danh sách, vẫn giữ nguyên dữ liệu và có thể khôi phục.',()=>{
+      p.archived=true;save();toast('Đã lưu trữ hồ sơ');go('patients');
+    },'Lưu trữ');
+  },
+  patRestore:d=>{const p=patientOf(d.id);if(!p)return;p.archived=false;save();toast('Đã khôi phục hồ sơ '+p.name);view.arch=false;render()},
+  clearPatients:()=>ask('Xóa toàn bộ bệnh nhân, lượt khám, hóa đơn và lịch hẹn? Không thể hoàn tác.',()=>{
+    db.patients=[];db.visits=[];db.invoices=[];db.appts=[];
+    ['bn','kb','hd','lh'].forEach(k=>{db.seq[k]=0});
+    S.draft=null;save();toast('Đã xóa dữ liệu bệnh nhân');go('home');
+  },'Xóa tất cả')
+});
 
 /* ========== Khởi động ========== */
 (async()=>{await load();render()})();
