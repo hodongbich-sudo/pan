@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1F5C4C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Phú Ân Nam">
+<title>Phòng khám Y học cổ truyền Phú Ân Nam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Noto+Serif:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDF1EE; --surface:#FBFCFB; --ink:#1B2B27; --muted:#5B6E67; --line:#D3DDD7;
+  --jade:#1F5C4C; --jade-d:#143F34; --jade-l:#DCEAE3; --on-jade:#fff;
+  --brass:#B8893A; --danger:#A63A2E; --warn:#8A5410; --warn-bg:#F6E6CC; --bad-bg:#F5DAD6; --ok:#2E7D5B;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0F1714; --surface:#17211E; --ink:#E4EDE8; --muted:#9AADA5; --line:#2B3A35;
+    --jade:#4FA88D; --jade-d:#86D0B8; --jade-l:#1E3A31; --on-jade:#0A1612;
+    --brass:#D4A456; --danger:#EE8C7E; --warn:#E8B069; --warn-bg:#3A2D17; --bad-bg:#40201C; --ok:#5DBB92; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Be Vietnam Pro",system-ui,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:"Noto Serif",Georgia,"Times New Roman",serif;margin:0;line-height:1.25;color:var(--ink)}
+h1{font-size:1.45rem} h2{font-size:1.05rem;margin-bottom:.7rem} h3{font-size:.98rem}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+
+.shell{min-height:100vh}
+.content{width:100%;max-width:980px;margin:0 auto;padding:0 14px 96px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 0}
+.top .name{font-family:"Noto Serif",Georgia,serif;font-weight:700;color:var(--jade-d);font-size:1.02rem;line-height:1.2}
+.top .btns{display:flex;gap:6px;flex-shrink:0}
+
+nav.main{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--surface);border-top:1px solid var(--line);z-index:20}
+nav.main button{flex:1;padding:11px 2px 12px;border:0;border-top:3px solid transparent;background:none;color:var(--muted);font-size:.7rem;cursor:pointer}
+nav.main button.on{color:var(--jade-d);border-top-color:var(--brass);font-weight:600}
+@media(min-width:900px){
+  .shell{display:grid;grid-template-columns:190px 1fr}
+  nav.main{position:sticky;top:0;height:100vh;flex-direction:column;justify-content:flex-start;border-top:0;border-right:1px solid var(--line);padding-top:74px}
+  nav.main button{flex:0 0 auto;text-align:left;padding:12px 20px;border-top:0;border-left:3px solid transparent;font-size:.95rem}
+  nav.main button.on{border-left-color:var(--brass)}
+  .content{padding-bottom:48px}
+}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.page-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 12px;flex-wrap:wrap}
+.sub{color:var(--muted);font-size:.85rem}
+.empty{color:var(--muted);padding:14px 4px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat b{display:block;font-family:"Noto Serif",Georgia,serif;font-size:1.25rem;color:var(--jade-d)}
+.stat span{font-size:.82rem;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:800px){.two{grid-template-columns:1fr 1fr}}
+
+.list{display:flex;flex-direction:column}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 2px;border:0;border-bottom:1px solid var(--line);background:none;cursor:pointer}
+.row:last-child{border-bottom:0}
+.row.static{cursor:default}
+.row .r{text-align:right;flex-shrink:0}
+
+.fld{display:block;margin-bottom:10px}
+.fld>span{display:block;font-size:.82rem;color:var(--muted);margin-bottom:3px}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:64px;resize:vertical}
+input[type=checkbox]{width:auto}
+.grid2,.grid3{display:grid;gap:0 10px;grid-template-columns:1fr}
+@media(min-width:600px){.grid2{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr 1fr 1fr}}
+.btn{padding:9px 14px;border-radius:8px;border:1px solid var(--jade);background:var(--jade);color:var(--on-jade);font-weight:500;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--jade-d)}
+.btn.danger{background:transparent;border-color:var(--danger);color:var(--danger)}
+.btn.sm{padding:5px 10px;font-size:.84rem}
+.actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+.tag{display:inline-block;padding:1px 9px;border-radius:99px;font-size:.74rem;background:var(--jade-l);color:var(--jade-d);white-space:nowrap}
+.tag.warn{background:var(--warn-bg);color:var(--warn)}
+.tag.bad{background:var(--bad-bg);color:var(--danger)}
+.bad-t{color:var(--danger)}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{display:inline-block;padding:5px 11px;border:1px solid var(--line);border-radius:99px;font-size:.86rem;cursor:pointer;background:var(--bg)}
+.chip input:checked+span{background:var(--jade);border-color:var(--jade);color:var(--on-jade)}
+.chip input:focus-visible+span{outline:2px solid var(--brass);outline-offset:2px}
+
+.rx-row{display:grid;grid-template-columns:1fr 86px 34px;gap:6px;margin-bottom:6px;align-items:center}
+.rx-row .hint{grid-column:1/-1;margin-top:-3px;font-size:.78rem;color:var(--muted)}
+.rx-row .x{border:1px solid var(--line);background:none;border-radius:8px;height:38px;cursor:pointer;color:var(--muted);font-size:1.1rem}
+.sumline{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.sumline.total{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-weight:600;color:var(--jade-d)}
+.tpl{display:flex;gap:6px;margin-bottom:10px}
+
+/* Tủ thuốc: điểm nhấn của giao diện */
+.cabinet{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:7px;padding:9px;background:#17352D;border-radius:10px;border:3px solid #0E221C}
+.drawer{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 6px 9px;border:1px solid #BCC9C0;border-radius:4px;background:#E6EDE7;color:#17352D;cursor:pointer;text-align:center;min-height:98px}
+.drawer .plate{width:100%;padding:3px 2px;background:#FAFBF9;border:1px solid #C7D2CA;border-radius:2px;font-family:"Noto Serif",Georgia,serif;font-weight:600;font-size:.84rem;line-height:1.2;min-height:2.3em;display:flex;align-items:center;justify-content:center}
+.drawer .pull{width:34px;height:7px;border-radius:4px;background:linear-gradient(#D9B06A,#A57A2E);margin-top:2px}
+.drawer .g{font-size:.7rem;color:#4A6158}
+.drawer .st{font-size:.78rem;font-weight:600}
+.drawer .bar{position:absolute;left:6px;right:6px;bottom:3px;height:3px;background:#C7D2CA;border-radius:2px;overflow:hidden}
+.drawer .bar i{display:block;height:100%;background:#2E7D5B}
+.drawer.low{background:#F2DEC0;border-color:#C9822B}
+.drawer.low .bar i{background:#B5361F}
+.drawer.low::after{content:"Sắp hết";position:absolute;top:-1px;right:-1px;font-size:.62rem;background:#B5361F;color:#fff;padding:0 5px;border-radius:0 4px 0 4px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;padding:6px 12px;cursor:pointer;font-size:.86rem;color:var(--muted)}
+.seg button.on{background:var(--jade);color:var(--on-jade)}
+
+.modal{position:fixed;inset:0;background:rgba(10,20,16,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.modal[hidden]{display:none}
+.mbox{background:var(--surface);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:14px 14px 0 0;padding:16px}
+@media(min-width:700px){.modal{align-items:center}.mbox{border-radius:14px}}
+.toast{position:fixed;left:50%;bottom:74px;transform:translate(-50%,20px);background:var(--jade-d);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:.88rem;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{background:var(--danger);color:#fff}
+@media(min-width:900px){.toast{bottom:28px}}
+
+table.t{width:100%;border-collapse:collapse;font-size:.92rem}
+table.t th,table.t td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+table.t td.n,table.t th.n{text-align:right}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:3px 10px;font-size:.92rem}
+.kv dt{color:var(--muted)} .kv dd{margin:0}
+.letterhead{text-align:center;border-bottom:2px solid var(--jade);padding-bottom:8px;margin-bottom:10px}
+.letterhead b{font-family:"Noto Serif",Georgia,serif;font-size:1.1rem;color:var(--jade-d)}
+.print-only{display:none}
+.rx-sheet{background:#fff;color:#111;border:1px solid var(--line);border-radius:6px;padding:16px;margin:0 auto 12px;width:100%;line-height:1.45;font-family:"Be Vietnam Pro",system-ui,"Segoe UI",Roboto,sans-serif}
+.rx-sheet.A5{max-width:148mm}.rx-sheet.A4{max-width:210mm}
+.rx-head{display:flex;align-items:center;gap:12px;border-bottom:2px solid #1F5C4C;padding-bottom:8px}
+.rx-head.center{flex-direction:column;text-align:center;gap:6px}
+.rx-logo{width:auto;max-width:35%;object-fit:contain;flex-shrink:0}
+.rx-clinic{flex:1;text-align:center}
+.rx-clinic b{display:block;font-family:"Noto Serif",Georgia,serif;font-size:1.2em;color:#143F34;line-height:1.25}
+.rx-clinic .small{font-size:.85em;color:#333}
+.rx-title{text-align:center;font-family:"Noto Serif",Georgia,serif;font-weight:700;font-size:1.3em;letter-spacing:.04em;margin:10px 0 6px}
+.rx-sheet p{margin:3px 0}
+.rx-sm{font-size:.88em;color:#333}
+.rx-herbs{display:grid;gap:1px 18px;margin:6px 0}
+.rx-herbs .hr{display:flex;justify-content:space-between;gap:6px;border-bottom:1px dotted #999}
+.rx-sign{margin-top:14px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.rx-sign .foot{flex:1;font-style:italic;font-size:.88em}
+.rx-sig{text-align:center;min-width:42%}
+.rx-sig .space{height:48px}
+.logo-prev{width:96px;height:72px;border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden}
+.logo-prev img{max-width:100%;max-height:100%}
+.chk{display:flex;align-items:center;gap:8px;padding:5px 0;cursor:pointer}
+.vh{position:absolute;opacity:0;width:1px!important;height:1px;overflow:hidden}
+@media print{.rx-sheet{border:0!important;border-radius:0!important;padding:0!important;max-width:none!important;margin:0!important}html,body{background:#fff!important}}
+
+.tag.mute{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.warn-t{color:var(--warn)}
+.sg{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 10px;background:var(--surface)}
+.sg .tags{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.sg .btns{margin-top:8px;display:flex;justify-content:flex-end}
+summary{cursor:pointer}
+.kbd{border-bottom:1px solid var(--line);padding:9px 0}
+.kbd:last-child{border-bottom:0}
+.kbt{margin:8px 0 6px 6px;padding-left:10px;border-left:2px solid var(--jade-l)}
+.warnbox{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:7px 10px;font-size:.86rem;margin:8px 0}
+.kv.wide{grid-template-columns:96px 1fr}
+@media print{.sg,.kbd{display:none}}
+@media print{
+  nav.main,.top,.noprint,.toast{display:none!important}
+  body{background:#fff;color:#000}
+  .card{border:0;padding:0}
+  .content{max-width:none;padding:0}
+  .print-only{display:block}
+  :root{--ink:#000;--muted:#333;--line:#999;--surface:#fff;--jade-d:#143F34}
+}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="main" id="nav" aria-label="Chức năng chính"></nav>
+  <div class="content">
+    <header class="top">
+      <div class="name" id="clinic-name">Phòng khám</div>
+      <div class="btns">
+        <button class="btn sm" data-act="newVisit">Khám mới</button>
+        <button class="btn sm ghost" data-act="nav" data-to="settings">Cài đặt</button>
+      </div>
+    </header>
+    <main id="main"><p class="empty">Đang tải dữ liệu…</p></main>
+  </div>
+</div>
+<div class="modal" id="modal" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ========== Tiện ích ========== */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>new Intl.NumberFormat('vi-VN').format(Math.round(n||0))+' đ';
+const fmtG=n=>new Intl.NumberFormat('vi-VN').format(Math.round(n||0))+' g';
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fmtDate=s=>s?s.split('-').reverse().join('/'):'';
+const age=p=>p&&p.yob?new Date().getFullYear()-p.yob:'';
+const SEX={nam:'Nam',nu:'Nữ'};
+
+let db=null, view={name:'home'}, S={draft:null}, pendingConfirm=null, toastT;
+
+/* ========== Dữ liệu mẫu & lưu trữ ========== */
+const MACH=['Phù','Trầm','Trì','Sác','Huyền','Hoạt','Tế','Sáp','Hư','Thực','Khẩn','Hoãn','Nhu','Nhược','Hồng'];
+const TONGUE=['Nhạt','Hồng','Đỏ','Đỏ sẫm','Tím','Bệu hằn răng','Gầy mỏng','Nứt'];
+const COAT=['Trắng mỏng','Trắng dày','Vàng mỏng','Vàng dày','Nhờn','Ít rêu','Không rêu'];
+const BC=['Biểu','Lý','Hàn','Nhiệt','Hư','Thực','Âm','Dương'];
+/* ========== Ngân hàng dữ liệu: bài thuốc và thể bệnh ========== */
+const parseRx=t=>t.split(',').map(x=>{const m=x.trim().match(/^(.*?)\s+(\d+(?:\.\d+)?)$/);return [m[1],+m[2]]});
+const FM={
+'Tứ quân tử thang':'Đảng sâm 12,Bạch truật 12,Phục linh 12,Cam thảo 6',
+'Tứ vật thang':'Thục địa 12,Đương quy 10,Bạch thược 12,Xuyên khung 8',
+'Bổ trung ích khí thang':'Hoàng kỳ 16,Đảng sâm 12,Bạch truật 12,Đương quy 10,Trần bì 6,Thăng ma 4,Sài hồ 6,Cam thảo 4',
+'Quế chi thang':'Quế chi 12,Bạch thược 12,Sinh khương 12,Đại táo 12,Cam thảo 6',
+'Tiêu dao tán':'Sài hồ 12,Đương quy 12,Bạch thược 12,Bạch truật 12,Phục linh 12,Cam thảo 6,Bạc hà 4,Sinh khương 4',
+'Lục vị địa hoàng':'Thục địa 24,Hoài sơn 12,Sơn thù 12,Trạch tả 9,Đan bì 9,Phục linh 9',
+'Độc hoạt tang ký sinh thang':'Độc hoạt 12,Tang ký sinh 16,Đỗ trọng 12,Ngưu tất 12,Phòng phong 10,Đương quy 12,Bạch thược 12,Xuyên khung 8,Thục địa 12,Phục linh 12,Đảng sâm 12,Cam thảo 6',
+'Kinh phòng bại độc tán':'Kinh giới 10,Phòng phong 10,Khương hoạt 10,Độc hoạt 10,Sài hồ 10,Tiền hồ 10,Xuyên khung 8,Chỉ xác 8,Cát cánh 8,Phục linh 10,Cam thảo 4',
+'Ngân kiều tán':'Kim ngân hoa 12,Liên kiều 12,Cát cánh 8,Bạc hà 6,Đạm trúc diệp 8,Kinh giới 8,Đạm đậu xị 8,Ngưu bàng tử 10,Cam thảo 4',
+'Chỉ thấu tán':'Cát cánh 8,Kinh giới 8,Tử uyển 8,Bách bộ 10,Bạch tiền 8,Trần bì 6,Cam thảo 4',
+'Tang cúc ẩm':'Tang diệp 10,Cúc hoa 8,Hạnh nhân 10,Liên kiều 8,Bạc hà 4,Cát cánh 8,Lô căn 12,Cam thảo 4',
+'Nhị trần thang gia vị':'Bán hạ 10,Trần bì 8,Phục linh 12,Hạnh nhân 10,Tô tử 8,Sinh khương 4,Cam thảo 4',
+'Sa sâm mạch môn thang':'Sa sâm 12,Mạch môn 12,Ngọc trúc 10,Thiên hoa phấn 10,Tang diệp 8,Hoài sơn 12,Cam thảo 4',
+'Xuyên khung trà điều tán':'Xuyên khung 12,Kinh giới 8,Bạch chỉ 8,Khương hoạt 8,Phòng phong 8,Bạc hà 8,Cam thảo 4',
+'Khung chỉ thạch cao thang':'Xuyên khung 8,Bạch chỉ 8,Thạch cao 20,Cúc hoa 10,Hoàng cầm 10,Chi tử 8,Bạc hà 6,Cam thảo 4',
+'Thiên ma câu đằng ẩm':'Thiên ma 10,Câu đằng 12,Thạch quyết minh 18,Chi tử 10,Hoàng cầm 10,Ngưu tất 12,Đỗ trọng 10,Ích mẫu 10,Tang ký sinh 12,Dạ giao đằng 12,Phục thần 10',
+'Tứ vật thang gia vị':'Thục địa 15,Đương quy 12,Bạch thược 12,Xuyên khung 8,Cúc hoa 10,Câu kỷ tử 12',
+'Bán hạ bạch truật thiên ma thang':'Bán hạ 10,Bạch truật 12,Thiên ma 10,Phục linh 12,Trần bì 8,Sinh khương 4,Đại táo 12,Cam thảo 4',
+'Huyết phủ trục ứ thang':'Đào nhân 12,Hồng hoa 9,Đương quy 9,Sinh địa 9,Xuyên khung 6,Xích thược 6,Ngưu tất 9,Cát cánh 6,Sài hồ 4,Chỉ xác 6,Cam thảo 4',
+'Quy tỳ thang':'Hoàng kỳ 12,Đảng sâm 12,Bạch truật 12,Phục thần 10,Táo nhân 12,Long nhãn 12,Mộc hương 6,Đương quy 10,Viễn chí 6,Cam thảo 4,Sinh khương 4,Đại táo 12',
+'Kỷ cúc địa hoàng hoàn':'Thục địa 24,Hoài sơn 12,Sơn thù 12,Trạch tả 9,Phục linh 9,Đan bì 9,Câu kỷ tử 12,Cúc hoa 10',
+'Long đởm tả can thang':'Long đởm thảo 6,Hoàng cầm 9,Chi tử 9,Trạch tả 12,Mộc thông 6,Xa tiền tử 9,Đương quy 6,Sinh địa 12,Sài hồ 8,Cam thảo 6',
+'Ôn đởm thang gia Hoàng liên':'Bán hạ 10,Trần bì 8,Phục linh 12,Chỉ thực 8,Trúc nhự 10,Hoàng liên 4,Sinh khương 4,Cam thảo 4',
+'Hoàng liên a giao thang gia vị':'Hoàng liên 6,Hoàng cầm 9,A giao 10,Bạch thược 12,Táo nhân 12,Mạch môn 12,Phục thần 10',
+'Lương phụ hoàn gia vị':'Cao lương khương 10,Hương phụ 10,Trần bì 8,Sa nhân 6,Mộc hương 6,Sinh khương 6',
+'Sài hồ sơ can tán':'Sài hồ 8,Bạch thược 12,Chỉ xác 8,Xuyên khung 8,Hương phụ 10,Trần bì 8,Cam thảo 4',
+'Hoàng kỳ kiến trung thang':'Hoàng kỳ 15,Quế chi 9,Bạch thược 18,Sinh khương 9,Đại táo 12,Cam thảo 6',
+'Ích vị thang':'Sa sâm 12,Mạch môn 12,Sinh địa 12,Ngọc trúc 10,Hoài sơn 12,Cam thảo 4',
+'Hoắc hương chính khí tán':'Hoắc hương 12,Tử tô diệp 10,Bạch chỉ 8,Đại phúc bì 10,Bạch truật 10,Phục linh 10,Hậu phác 8,Trần bì 8,Bán hạ 8,Cát cánh 8,Cam thảo 4',
+'Cát căn cầm liên thang':'Cát căn 15,Hoàng cầm 9,Hoàng liên 6,Cam thảo 6',
+'Sâm linh bạch truật tán':'Đảng sâm 12,Bạch truật 12,Phục linh 12,Cam thảo 6,Hoài sơn 12,Ý dĩ 15,Liên nhục 10,Sa nhân 6,Cát cánh 6',
+'Tứ thần hoàn gia vị':'Bổ cốt chỉ 12,Nhục đậu khấu 8,Ngô thù du 4,Ngũ vị tử 8,Sinh khương 4,Đại táo 12',
+'Ma tử nhân hoàn gia vị':'Hỏa ma nhân 12,Hạnh nhân 10,Bạch thược 12,Chỉ thực 10,Đại hoàng 6,Hậu phác 8',
+'Lục ma thang gia vị':'Mộc hương 8,Ô dược 8,Chỉ thực 8,Binh lang 10,Đại hoàng 6',
+'Hoàng kỳ thang gia Hỏa ma nhân':'Hoàng kỳ 20,Hỏa ma nhân 12,Trần bì 8',
+'Nhuận trường hoàn gia vị':'Đương quy 12,Sinh địa 12,Hỏa ma nhân 12,Đào nhân 10,Chỉ xác 8',
+'Phòng phong thang':'Phòng phong 10,Ma hoàng 6,Quế chi 8,Cát căn 12,Đương quy 10,Phục linh 12,Hạnh nhân 8,Hoàng cầm 8,Sinh khương 4,Đại táo 12,Cam thảo 4',
+'Quyên tý thang gia Quế chi':'Khương hoạt 10,Đương quy 10,Hoàng kỳ 12,Xích thược 10,Phòng phong 10,Quế chi 8,Sinh khương 4,Cam thảo 4',
+'Ý dĩ nhân thang':'Ý dĩ 20,Thương truật 10,Khương hoạt 10,Độc hoạt 10,Phòng phong 10,Quế chi 8,Ma hoàng 6,Đương quy 10,Xuyên khung 8,Sinh khương 4,Cam thảo 4',
+'Bạch hổ quế chi thang':'Thạch cao 30,Tri mẫu 12,Quế chi 8,Kim ngân hoa 12,Cam thảo 6',
+'Cam khương linh truật thang':'Can khương 12,Phục linh 12,Bạch truật 12,Cam thảo 6',
+'Kim quỹ thận khí hoàn gia vị':'Thục địa 24,Hoài sơn 12,Sơn thù 12,Trạch tả 9,Phục linh 9,Đan bì 9,Nhục quế 3,Đỗ trọng 12',
+'Lục vị địa hoàng gia vị':'Thục địa 24,Hoài sơn 12,Sơn thù 12,Trạch tả 9,Đan bì 9,Phục linh 9,Đỗ trọng 12,Ngưu tất 12',
+'Thân thống trục ứ thang gia vị':'Đào nhân 10,Hồng hoa 8,Đương quy 12,Xuyên khung 8,Ngưu tất 12,Hương phụ 10,Khương hoạt 8,Địa long 8,Cam thảo 4',
+'Cát căn thang gia Khương hoạt':'Cát căn 15,Ma hoàng 6,Quế chi 8,Bạch thược 10,Khương hoạt 8,Sinh khương 4,Đại táo 12,Cam thảo 4',
+'Đào hồng tứ vật thang':'Đào nhân 10,Hồng hoa 8,Thục địa 12,Đương quy 12,Bạch thược 12,Xuyên khung 8,Khương hoạt 8,Cát căn 12',
+'Cách hạ trục ứ thang gia vị':'Đương quy 10,Xuyên khung 6,Đào nhân 10,Hồng hoa 8,Xích thược 8,Đan bì 8,Ô dược 8,Huyền hồ 8,Hương phụ 8,Chỉ xác 8,Cam thảo 6',
+'Ôn kinh thang':'Ngô thù du 6,Quế chi 8,Đương quy 10,Xuyên khung 8,Bạch thược 10,Đan bì 8,Bán hạ 8,Mạch môn 10,Đảng sâm 10,A giao 8,Sinh khương 6,Cam thảo 6',
+'Bát trân thang':'Đảng sâm 12,Bạch truật 12,Phục linh 12,Cam thảo 6,Đương quy 12,Xuyên khung 8,Bạch thược 12,Thục địa 15,Sinh khương 4,Đại táo 12',
+'Tiêu phong tán':'Kinh giới 10,Phòng phong 10,Ngưu bàng tử 10,Thuyền thoái 6,Thạch cao 15,Tri mẫu 10,Sinh địa 12,Đương quy 10,Cam thảo 4',
+'Quế chi thang hợp Ngọc bình phong tán':'Quế chi 8,Bạch thược 10,Sinh khương 4,Đại táo 12,Cam thảo 4,Hoàng kỳ 15,Bạch truật 10,Phòng phong 8',
+'Đương quy ẩm tử':'Đương quy 12,Bạch thược 12,Xuyên khung 8,Sinh địa 12,Phòng phong 8,Kinh giới 8,Hoàng kỳ 12,Hà thủ ô 12,Cam thảo 4',
+'Ngọc bình phong tán gia vị':'Hoàng kỳ 15,Bạch truật 12,Phòng phong 10,Quế chi 6,Tân di 8,Bạch chỉ 8,Thương nhĩ tử 8',
+'Thương nhĩ tử tán gia vị':'Thương nhĩ tử 10,Tân di 8,Bạch chỉ 8,Bạc hà 6,Hoàng cầm 10,Cát cánh 8,Kim ngân hoa 12,Cam thảo 4',
+'Bát chính tán':'Mộc thông 8,Xa tiền tử 12,Biển súc 12,Cù mạch 12,Hoạt thạch 15,Chi tử 10,Đại hoàng 6,Cam thảo 4',
+'Bổ dương hoàn ngũ thang':'Hoàng kỳ 30,Đương quy 10,Xích thược 10,Địa long 8,Xuyên khung 8,Hồng hoa 6,Đào nhân 8',
+'Dưỡng âm thanh phế thang':'Sinh địa 12,Mạch môn 12,Huyền sâm 12,Đan bì 8,Bạch thược 10,Bạc hà 4,Cát cánh 8,Cam thảo 4'
+};
+const TPL=Object.entries(FM).map(([name,s])=>({name,rows:parseRx(s)})).sort((a,b)=>a.name.localeCompare(b.name,'vi'));
+const PREG=['Đào nhân','Hồng hoa','Ngưu tất','Đại hoàng','Binh lang','Huyền hồ','Ích mẫu','Địa long','Mộc thông','Hoạt thạch','Cù mạch','Xuyên khung','Ngô thù du','Nhục quế','Chỉ thực','Ma hoàng','Đan bì','Xích thược','Đan sâm'];
+const DISC='Dữ liệu tham khảo theo giáo trình Y học cổ truyền phổ biến, liều là liều thường dùng cho người lớn mỗi thang. Thầy thuốc quyết định chẩn đoán và gia giảm theo từng người bệnh, cần thận trọng với trẻ em, người cao tuổi và phụ nữ có thai.';
+/* Mỗi thể bệnh: [thể bệnh, triệu chứng (ngăn cách |), mạch, lưỡi, rêu, bát cương, pháp trị, bài thuốc, ghi chú] */
+const KB=[
+{bd:'Cảm mạo',yh:'Cảm cúm, viêm đường hô hấp trên',ms:'',tb:[
+ ['Phong hàn','sợ lạnh|sốt nhẹ|không ra mồ hôi|đau đầu|đau mỏi người|ngạt mũi|chảy nước mũi trong|ho đờm trắng loãng','Phù,Khẩn','','Trắng mỏng','Biểu,Hàn,Thực','Tân ôn giải biểu, tuyên phế tán hàn','Kinh phòng bại độc tán','Ho nhiều thêm Hạnh nhân; đau họng thêm Cát cánh.'],
+ ['Phong nhiệt','sốt cao|sợ gió|ra mồ hôi|đau họng|họng đỏ|khát nước|ho đờm vàng|nước mũi đục','Phù,Sác','Đỏ','Vàng mỏng','Biểu,Nhiệt','Tân lương giải biểu, thanh nhiệt','Ngân kiều tán','Họng sưng đau nhiều thêm Huyền sâm; khát nhiều thêm Thiên hoa phấn.']
+]},
+{bd:'Khái thấu',yh:'Viêm phế quản, viêm họng, ho kéo dài',ms:'ho',tb:[
+ ['Phong hàn phạm phế','ngứa họng|đờm trắng loãng|ngạt mũi|sợ lạnh|đau đầu|không ra mồ hôi','Phù,Khẩn','','Trắng mỏng','Biểu,Hàn','Sơ phong tán hàn, tuyên phế chỉ khái','Chỉ thấu tán',''],
+ ['Phong nhiệt phạm phế','đờm vàng dính|khó khạc đờm|họng đau rát|họng khô|sốt|ra mồ hôi|nước mũi đục','Phù,Sác','Đỏ','Vàng mỏng','Biểu,Nhiệt','Sơ phong thanh nhiệt, tuyên phế chỉ khái','Tang cúc ẩm',''],
+ ['Đàm thấp trở phế','nhiều đờm trắng|đờm dễ khạc|tức nặng ngực|buồn nôn|ăn kém|mệt người|ho nhiều buổi sáng','Hoạt,Nhu','Bệu hằn răng','Trắng dày,Nhờn','Lý,Thực','Táo thấp hóa đàm, lý khí chỉ khái','Nhị trần thang gia vị',''],
+ ['Phế âm hư','ho khan|đờm ít dính|họng khô|ho lâu ngày|sốt về chiều|gò má đỏ|mồ hôi trộm|gầy sút','Tế,Sác','Đỏ','Ít rêu','Lý,Hư','Tư âm nhuận phế, chỉ khái','Sa sâm mạch môn thang','Ho kéo dài, ho ra máu, sụt cân: cần khám loại trừ lao phổi và bệnh lý khác.']
+]},
+{bd:'Đầu thống',yh:'Đau đầu căng thẳng, đau nửa đầu, đau đầu do tăng huyết áp',ms:'đau đầu',tb:[
+ ['Phong hàn','đau lan xuống gáy|sợ gió lạnh|thích trùm kín đầu|không khát|ngạt mũi','Phù,Khẩn','','Trắng mỏng','Biểu,Hàn','Sơ phong tán hàn, chỉ thống','Xuyên khung trà điều tán','Bài gốc có Tế tân, đã bỏ để thận trọng; thầy thuốc có thể thêm.'],
+ ['Phong nhiệt','đau căng|mặt đỏ|sốt|khát nước|tiểu vàng|táo bón|miệng khô','Phù,Sác','Đỏ','Vàng mỏng','Biểu,Nhiệt','Sơ phong thanh nhiệt, chỉ thống','Khung chỉ thạch cao thang',''],
+ ['Can dương thượng cang','chóng mặt|mặt đỏ|dễ cáu gắt|mất ngủ|miệng đắng|ù tai|huyết áp cao|đau hai bên thái dương','Huyền','Đỏ','Vàng mỏng','Lý,Thực,Dương','Bình can tiềm dương','Thiên ma câu đằng ẩm','Huyết áp cao cần theo dõi và điều trị phối hợp theo chỉ định.'],
+ ['Huyết hư','đau âm ỉ|hoa mắt|chóng mặt|hồi hộp|sắc mặt nhợt|mất ngủ|móng tay nhợt','Tế,Hư','Nhạt','Trắng mỏng','Lý,Hư','Dưỡng huyết, chỉ thống','Tứ vật thang gia vị',''],
+ ['Đàm trọc','đầu nặng như bó|chóng mặt|buồn nôn|tức ngực|ăn kém|ngủ nhiều','Hoạt','Bệu hằn răng','Trắng dày,Nhờn','Lý,Thực','Táo thấp hóa đàm, tức phong','Bán hạ bạch truật thiên ma thang',''],
+ ['Huyết ứ','đau cố định|đau như kim châm|đau lâu ngày|đau nặng về đêm|có tiền sử chấn thương đầu','Sáp','Tím','Trắng mỏng','Lý,Thực','Hoạt huyết hóa ứ, thông lạc chỉ thống','Huyết phủ trục ứ thang','Đau đầu đột ngột dữ dội, kèm nôn, yếu liệt hoặc rối loạn ý thức: cần cấp cứu, không điều trị tại phòng khám.']
+]},
+{bd:'Huyễn vựng',yh:'Hội chứng tiền đình, thiểu năng tuần hoàn não, thiếu máu, tăng huyết áp',ms:'chóng mặt',tb:[
+ ['Can dương thượng cang','đau đầu|mặt đỏ|dễ cáu gắt|mất ngủ|ù tai|miệng đắng|huyết áp cao','Huyền','Đỏ','Vàng mỏng','Lý,Thực,Dương','Bình can tiềm dương','Thiên ma câu đằng ẩm','Chóng mặt kèm tê yếu liệt, nói khó, nhìn đôi: cần cấp cứu.'],
+ ['Đàm thấp trung trở','nặng đầu|buồn nôn|nôn|tức ngực|thích ngủ|ăn kém|người nặng nề','Hoạt','Bệu hằn răng','Trắng dày,Nhờn','Lý,Thực','Táo thấp hóa đàm, kiện tỳ','Bán hạ bạch truật thiên ma thang',''],
+ ['Khí huyết hư','chóng mặt khi đứng dậy|mệt mỏi|sắc mặt nhợt|hồi hộp|ăn kém|mất ngủ|thở ngắn|hoa mắt','Tế,Nhược','Nhạt','Trắng mỏng','Lý,Hư','Bổ khí dưỡng huyết, kiện tỳ','Quy tỳ thang',''],
+ ['Can thận âm hư','ù tai|đau lưng mỏi gối|hay quên|mất ngủ|mộng tinh|nóng lòng bàn tay chân|mồ hôi trộm|miệng khô','Tế,Sác','Đỏ','Ít rêu','Lý,Hư,Âm','Tư dưỡng can thận','Kỷ cúc địa hoàng hoàn','']
+]},
+{bd:'Thất miên',yh:'Mất ngủ, rối loạn giấc ngủ',ms:'mất ngủ',tb:[
+ ['Can uất hóa hỏa','hay cáu gắt|miệng đắng|đau đầu|ù tai|táo bón|tức ngực sườn|mắt đỏ|tiểu vàng','Huyền,Sác','Đỏ','Vàng mỏng','Lý,Thực,Nhiệt','Sơ can tả hỏa, an thần','Long đởm tả can thang',''],
+ ['Đàm nhiệt nội nhiễu','ngủ không yên|bứt rứt|nhiều đờm|đầy bụng|buồn nôn|miệng đắng|chóng mặt|ợ hơi','Hoạt,Sác','Đỏ','Vàng dày,Nhờn','Lý,Thực,Nhiệt','Thanh nhiệt hóa đàm, hòa vị an thần','Ôn đởm thang gia Hoàng liên',''],
+ ['Tâm tỳ lưỡng hư','hay mơ|dễ tỉnh giấc|hay quên|hồi hộp|mệt mỏi|ăn kém|sắc mặt vàng|đầy bụng','Tế,Nhược','Nhạt','Trắng mỏng','Lý,Hư','Bổ tâm tỳ, dưỡng huyết an thần','Quy tỳ thang',''],
+ ['Tâm thận bất giao','bứt rứt|hồi hộp|hay quên|đau lưng mỏi gối|ù tai|mộng tinh|nóng lòng bàn tay chân|mồ hôi trộm','Tế,Sác','Đỏ','Ít rêu','Lý,Hư,Âm','Tư âm giáng hỏa, giao thông tâm thận','Hoàng liên a giao thang gia vị','']
+]},
+{bd:'Vị quản thống',yh:'Viêm loét dạ dày tá tràng, viêm dạ dày, trào ngược dạ dày thực quản',ms:'đau thượng vị',tb:[
+ ['Hàn tà phạm vị','đau đột ngột|sợ lạnh|chườm ấm dễ chịu|nôn nước trong|không khát|uống lạnh đau tăng','Khẩn,Huyền','','Trắng mỏng','Lý,Hàn,Thực','Ôn trung tán hàn, lý khí chỉ thống','Lương phụ hoàn gia vị',''],
+ ['Can khí phạm vị','đau lan hai sườn|ợ hơi|ợ chua|đau theo cảm xúc|đầy bụng|hay thở dài|tức ngực','Huyền','','Trắng mỏng','Lý,Thực','Sơ can lý khí, hòa vị chỉ thống','Sài hồ sơ can tán',''],
+ ['Tỳ vị hư hàn','đau âm ỉ|thích xoa nắn|đói đau|ăn vào đỡ đau|nôn nước trong|mệt mỏi|chân tay lạnh|phân nhão','Trì,Nhược','Nhạt','Trắng mỏng','Lý,Hư,Hàn','Ôn trung kiện tỳ, hòa hoãn chỉ thống','Hoàng kỳ kiến trung thang',''],
+ ['Vị âm hư','đau âm ỉ nóng rát|miệng khô|đói không muốn ăn|táo bón|họng khô|gầy','Tế,Sác','Đỏ','Ít rêu','Lý,Hư,Âm','Dưỡng âm ích vị','Ích vị thang','Đau dạ dày kèm nôn ra máu, đi phân đen, sụt cân nhanh: cần khám và nội soi ngay.']
+]},
+{bd:'Tiết tả',yh:'Tiêu chảy cấp, mạn, hội chứng ruột kích thích',ms:'tiêu chảy',tb:[
+ ['Hàn thấp','phân lỏng nước|sôi bụng|đau bụng|sợ lạnh|buồn nôn|ngạt mũi|đầy bụng','Hoãn,Nhu','','Trắng dày,Nhờn','Lý,Hàn','Giải biểu hóa thấp, lý khí hòa trung','Hoắc hương chính khí tán',''],
+ ['Thấp nhiệt','phân vàng hôi|nóng rát hậu môn|đau bụng|khát|tiểu vàng|sốt|buồn nôn','Hoạt,Sác','Đỏ','Vàng dày,Nhờn','Lý,Nhiệt,Thực','Thanh nhiệt lợi thấp, chỉ tả','Cát căn cầm liên thang','Tiêu chảy kèm sốt cao, phân có máu mủ, mất nước, hoặc ở trẻ nhỏ và người già: cần khám và bù nước kịp thời.'],
+ ['Tỳ hư','tiêu chảy lâu ngày|phân nhão sống|ăn kém|đầy bụng|mệt mỏi|sắc mặt vàng|ăn dầu mỡ là tiêu chảy','Nhu,Nhược','Nhạt','Trắng mỏng','Lý,Hư','Kiện tỳ ích khí, thẩm thấp chỉ tả','Sâm linh bạch truật tán',''],
+ ['Thận dương hư','tiêu chảy sáng sớm|sợ lạnh|đau lưng mỏi gối|chân tay lạnh|đau bụng quanh rốn|tiểu đêm','Trầm,Trì','Nhạt','Trắng mỏng','Lý,Hư,Hàn','Ôn thận kiện tỳ, cố sáp chỉ tả','Tứ thần hoàn gia vị','']
+]},
+{bd:'Tiện bí',yh:'Táo bón',ms:'táo bón',tb:[
+ ['Nhiệt bí','phân khô cứng|bụng đầy chướng|miệng khô hôi|mặt đỏ|tiểu vàng|khát nước|sốt nhẹ','Hoạt,Sác','Đỏ','Vàng dày','Lý,Thực,Nhiệt','Thanh nhiệt nhuận táo, thông tiện','Ma tử nhân hoàn gia vị',''],
+ ['Khí bí','đi ngoài khó|muốn đi mà không ra|bụng đầy tức|ợ hơi|đau tức hai sườn|hay cáu gắt','Huyền','','Trắng mỏng','Lý,Thực','Hành khí thông tiện','Lục ma thang gia vị',''],
+ ['Khí hư','đi ngoài khó dù phân không cứng|mệt mỏi|thở ngắn|ra mồ hôi|sau đi ngoài mệt','Nhược,Hư','Nhạt','Trắng mỏng','Lý,Hư','Bổ khí nhuận trường','Hoàng kỳ thang gia Hỏa ma nhân',''],
+ ['Huyết hư','phân khô như phân dê|hoa mắt|hồi hộp|da khô|sắc mặt nhợt|chóng mặt','Tế','Nhạt','Ít rêu','Lý,Hư','Dưỡng huyết nhuận táo','Nhuận trường hoàn gia vị','']
+]},
+{bd:'Tý chứng',yh:'Viêm khớp, thoái hóa khớp, đau nhức xương khớp',ms:'đau khớp',tb:[
+ ['Hành tý (phong thắng)','đau di chuyển|sợ gió|co duỗi khó|sốt nhẹ|đau nhiều khớp','Phù','','Trắng mỏng','Biểu,Thực','Khu phong thông lạc, tán hàn trừ thấp','Phòng phong thang',''],
+ ['Thống tý (hàn thắng)','đau dữ dội cố định|gặp lạnh đau tăng|chườm ấm đỡ|sợ lạnh|khớp co cứng|không sưng nóng','Huyền,Khẩn','','Trắng mỏng','Hàn,Thực','Ôn kinh tán hàn, thông lạc chỉ thống','Quyên tý thang gia Quế chi',''],
+ ['Trước tý (thấp thắng)','đau nặng|tê bì|chân tay nặng nề|trời ẩm đau tăng|khớp sưng|cố định một chỗ','Nhu,Hoãn','Bệu hằn răng','Trắng dày,Nhờn','Thực','Trừ thấp thông lạc, khu phong tán hàn','Ý dĩ nhân thang',''],
+ ['Nhiệt tý','khớp sưng nóng đỏ|đau dữ dội|sốt|khát nước|tiểu vàng|không co duỗi được|đau tăng khi chạm','Hoạt,Sác','Đỏ','Vàng mỏng','Nhiệt,Thực','Thanh nhiệt thông lạc, khu phong trừ thấp','Bạch hổ quế chi thang','Khớp sưng nóng đỏ cấp kèm sốt cao: cần xét nghiệm loại trừ gút và nhiễm khuẩn khớp.'],
+ ['Can thận hư','đau mỏi lâu ngày|đau lưng gối|yếu chân|tê bì|sợ lạnh|co duỗi khó|mỏi vận động','Tế,Nhược','Nhạt','Trắng mỏng','Lý,Hư','Bổ can thận, ích khí huyết, trừ phong thấp','Độc hoạt tang ký sinh thang','']
+]},
+{bd:'Yêu thống',yh:'Đau thắt lưng, thoái hóa cột sống thắt lưng',ms:'đau lưng',tb:[
+ ['Hàn thấp','lạnh nặng vùng lưng|co cứng|trời lạnh ẩm đau tăng|nằm nghỉ không đỡ|khó xoay trở','Trầm,Hoãn','','Trắng dày,Nhờn','Hàn,Thực','Tán hàn trừ thấp, ôn kinh thông lạc','Cam khương linh truật thang',''],
+ ['Thận dương hư','đau mỏi âm ỉ|mỏi gối|sợ lạnh|chân tay lạnh|tiểu đêm|đau tăng khi mệt','Trầm,Tế','Nhạt','Trắng mỏng','Lý,Hư,Hàn','Ôn bổ thận dương','Kim quỹ thận khí hoàn gia vị','Khi dương hư rõ, thầy thuốc có thể thêm Phụ tử chế theo đúng quy trình bào chế và sắc lâu.'],
+ ['Thận âm hư','mỏi gối|nóng trong người|nóng lòng bàn tay chân|mồ hôi trộm|ù tai|họng khô|mất ngủ','Tế,Sác','Đỏ','Ít rêu','Lý,Hư,Âm','Tư bổ thận âm','Lục vị địa hoàng gia vị',''],
+ ['Huyết ứ','đau như kim châm|đau cố định|đau nặng về đêm|ấn đau|có tiền sử chấn thương|khó cúi ngửa','Sáp','Tím','Trắng mỏng','Lý,Thực','Hoạt huyết hóa ứ, hành khí chỉ thống','Thân thống trục ứ thang gia vị','Đau lưng kèm tê yếu chân, rối loạn tiểu tiện hoặc sau chấn thương mạnh: cần chẩn đoán hình ảnh.']
+]},
+{bd:'Hạng tý',yh:'Thoái hóa đốt sống cổ, đau cứng cổ vai gáy',ms:'đau cổ gáy',tb:[
+ ['Phong hàn thấp','cứng cổ|quay cổ khó|sợ lạnh|tê tay|đau lan vai|gặp lạnh đau tăng','Phù,Khẩn','','Trắng mỏng','Biểu,Hàn','Tán hàn trừ thấp, thư cân thông lạc','Cát căn thang gia Khương hoạt',''],
+ ['Khí trệ huyết ứ','đau cố định|đau lan cánh tay|tê tay|đau về đêm|lâu ngày|hạn chế vận động cổ','Sáp,Huyền','Tím','Trắng mỏng','Lý,Thực','Hoạt huyết hóa ứ, thông lạc','Đào hồng tứ vật thang','']
+]},
+{bd:'Tọa cốt phong',yh:'Đau thần kinh tọa',ms:'đau lan xuống chân',tb:[
+ ['Phong hàn thấp','đau từ thắt lưng xuống mông đùi|lạnh|nặng nề|tê bì|gặp lạnh đau tăng|đau tăng khi trời ẩm','Khẩn,Hoãn','','Trắng dày,Nhờn','Hàn,Thực','Khu phong tán hàn, trừ thấp thông lạc','Ý dĩ nhân thang','Yếu liệt chân tiến triển, rối loạn đại tiểu tiện: cần khám chuyên khoa ngay.'],
+ ['Huyết ứ','đau như dao cắt|đau về đêm|cố định|có tiền sử chấn thương|ho đau tăng|tê bì','Sáp','Tím','Trắng mỏng','Lý,Thực','Hoạt huyết hóa ứ, thông lạc chỉ thống','Thân thống trục ứ thang gia vị',''],
+ ['Can thận hư','đau âm ỉ lâu ngày|yếu chân|mỏi gối|teo cơ|tê bì|sợ lạnh','Tế,Nhược','Nhạt','Trắng mỏng','Lý,Hư','Bổ can thận, trừ phong thấp','Độc hoạt tang ký sinh thang','']
+]},
+{bd:'Thống kinh',yh:'Đau bụng kinh, rối loạn kinh nguyệt',ms:'đau bụng kinh',tb:[
+ ['Khí trệ huyết ứ','đau trước kỳ kinh|đau chướng|máu kinh sẫm có cục|vú căng tức|đau giảm khi ra cục|cáu gắt','Huyền,Sáp','Tím','Trắng mỏng','Lý,Thực','Hành khí hoạt huyết, hóa ứ chỉ thống','Cách hạ trục ứ thang gia vị','Chậm kinh kèm đau bụng dưới dữ dội hoặc ra máu bất thường: cần siêu âm loại trừ thai ngoài tử cung và bệnh lý phụ khoa. Không dùng khi có thai.'],
+ ['Hàn ngưng bào cung','đau bụng dưới lạnh|chườm ấm dễ chịu|kinh ra ít|máu sẫm|chân tay lạnh|sợ lạnh','Trầm,Khẩn','Nhạt','Trắng mỏng','Lý,Hàn,Thực','Ôn kinh tán hàn, hoạt huyết chỉ thống','Ôn kinh thang',''],
+ ['Khí huyết hư','đau âm ỉ sau kỳ kinh|kinh ít nhạt|mệt mỏi|hoa mắt|hồi hộp|sắc mặt nhợt','Tế,Nhược','Nhạt','Trắng mỏng','Lý,Hư','Bổ khí dưỡng huyết, điều kinh','Bát trân thang',''],
+ ['Can uất khí trệ','kinh trước sau không đều|vú căng tức|cáu gắt|hay thở dài|tức ngực sườn|chán ăn','Huyền','','Trắng mỏng','Lý,Thực','Sơ can giải uất, kiện tỳ','Tiêu dao tán','']
+]},
+{bd:'Ẩn chẩn',yh:'Mày đay, mẩn ngứa dị ứng',ms:'mẩn ngứa',tb:[
+ ['Phong nhiệt','mẩn đỏ|ngứa nóng|gặp nóng nặng thêm|sốt nhẹ|khát|ra mồ hôi','Phù,Sác','Đỏ','Vàng mỏng','Biểu,Nhiệt','Sơ phong thanh nhiệt, lương huyết chỉ dương','Tiêu phong tán','Mày đay kèm khó thở, sưng môi mặt, tụt huyết áp: cấp cứu.'],
+ ['Phong hàn','mẩn trắng hoặc hồng nhạt|gặp lạnh nặng thêm|ấm đỡ|sợ gió|dễ ra mồ hôi','Phù,Hoãn','Nhạt','Trắng mỏng','Biểu,Hàn','Sơ phong tán hàn, điều hòa dinh vệ','Quế chi thang hợp Ngọc bình phong tán',''],
+ ['Huyết hư phong táo','tái phát nhiều lần|da khô|ngứa nặng về chiều tối|hoa mắt|sắc mặt nhợt|mất ngủ','Tế','Nhạt','Trắng mỏng','Lý,Hư','Dưỡng huyết khu phong, nhuận táo','Đương quy ẩm tử','']
+]},
+{bd:'Tỵ uyên',yh:'Viêm mũi dị ứng, viêm mũi xoang',ms:'hắt hơi|ngạt mũi',tb:[
+ ['Phế khí hư hàn','chảy nước mũi trong|sợ gió lạnh|dễ cảm|tự ra mồ hôi|mệt mỏi|hắt hơi sáng sớm','Hư,Hoãn','Nhạt','Trắng mỏng','Lý,Hư,Hàn','Ôn phế ích khí, tán hàn thông khiếu','Ngọc bình phong tán gia vị',''],
+ ['Phế nhiệt','nước mũi vàng đặc|đau đầu vùng trán|họng khô|giảm khứu giác|ho đờm vàng|mũi nóng','Hoạt,Sác','Đỏ','Vàng mỏng','Lý,Nhiệt,Thực','Thanh phế thông khiếu','Thương nhĩ tử tán gia vị','']
+]},
+{bd:'Hư lao',yh:'Suy nhược cơ thể, mệt mỏi kéo dài',ms:'mệt mỏi',tb:[
+ ['Tỳ khí hư','ăn kém|bụng đầy sau ăn|phân nhão|sắc mặt vàng|nói nhỏ|ngại nói|chân tay mỏi','Nhược,Hư','Bệu hằn răng','Trắng mỏng','Lý,Hư','Kiện tỳ ích khí','Tứ quân tử thang',''],
+ ['Khí huyết lưỡng hư','hoa mắt|hồi hộp|sắc mặt nhợt|ngủ kém|hơi thở ngắn|tự ra mồ hôi|chóng mặt','Tế,Nhược','Nhạt','Trắng mỏng','Lý,Hư','Bổ khí dưỡng huyết','Bát trân thang',''],
+ ['Thận âm hư','nóng trong người|nóng lòng bàn tay chân|mồ hôi trộm|đau lưng mỏi gối|ù tai|họng khô|mất ngủ','Tế,Sác','Đỏ','Ít rêu','Lý,Hư,Âm','Tư bổ thận âm','Lục vị địa hoàng',''],
+ ['Thận dương hư','sợ lạnh|chân tay lạnh|đau lưng mỏi gối|tiểu đêm|phân lỏng buổi sáng|sắc mặt trắng nhợt','Trầm,Trì','Nhạt','Trắng mỏng','Lý,Hư,Hàn,Dương','Ôn bổ thận dương','Kim quỹ thận khí hoàn gia vị','Khi dương hư rõ, thầy thuốc có thể thêm Phụ tử chế theo đúng quy trình bào chế và sắc lâu.'],
+ ['Tỳ khí hạ hãm','bụng chướng sau ăn|cảm giác sa xuống|sa trực tràng|sa tử cung|khó thở khi gắng sức|ra mồ hôi|đi ngoài lỏng','Hư,Nhược','Nhạt','Trắng mỏng','Lý,Hư','Bổ trung ích khí, thăng dương cử hãm','Bổ trung ích khí thang','']
+]},
+{bd:'Lâm chứng',yh:'Viêm đường tiết niệu, tiểu buốt tiểu rắt',ms:'tiểu buốt|tiểu rắt',tb:[
+ ['Thấp nhiệt hạ tiêu','tiểu vàng đỏ|nóng rát khi tiểu|đau tức bụng dưới|khát|sốt nhẹ|tiểu ít','Hoạt,Sác','Đỏ','Vàng dày,Nhờn','Lý,Nhiệt,Thực','Thanh nhiệt lợi thấp, thông lâm','Bát chính tán','Sốt cao rét run, đau hông lưng, tiểu ra máu: cần khám chuyên khoa và xét nghiệm nước tiểu.']
+]},
+{bd:'Bán thân bất toại',yh:'Di chứng tai biến mạch máu não',ms:'liệt nửa người',tb:[
+ ['Khí hư huyết ứ','tê bì|nói khó|miệng méo|sắc mặt nhợt|mệt mỏi|tự ra mồ hôi|chảy dãi|tay chân yếu','Hư,Sáp','Tím','Trắng mỏng','Lý,Hư','Ích khí hoạt huyết, thông kinh lạc','Bổ dương hoàn ngũ thang','Chỉ dùng ở giai đoạn ổn định sau tai biến, đã có chẩn đoán xác định. Hoàng kỳ nên tăng dần theo đáp ứng.'],
+ ['Can thận âm hư phong động','chóng mặt|ù tai|tê bì|nói ngọng|nóng lòng bàn tay chân|dễ cáu gắt|mất ngủ','Huyền,Tế','Đỏ','Ít rêu','Lý,Hư,Âm','Tư âm tiềm dương, tức phong thông lạc','Thiên ma câu đằng ẩm','']
+]},
+{bd:'Hầu tý',yh:'Viêm họng cấp và mạn',ms:'đau họng',tb:[
+ ['Phong nhiệt','sốt|họng đỏ|nuốt đau|khô họng|ho|khát nước|nước mũi vàng','Phù,Sác','Đỏ','Vàng mỏng','Biểu,Nhiệt','Sơ phong thanh nhiệt, lợi họng','Ngân kiều tán',''],
+ ['Âm hư phế vị','họng khô ngứa|ho khan|đau nhẹ kéo dài|sốt về chiều|mồ hôi trộm|đau tăng về chiều tối|gò má đỏ','Tế,Sác','Đỏ','Ít rêu','Lý,Hư,Âm','Dưỡng âm thanh phế, lợi họng','Dưỡng âm thanh phế thang','']
+]}
+];
+const SY=[];
+KB.forEach(d=>d.tb.forEach(t=>{const [tb,tc,mach,luoi,reu,bc,pt,bai,note]=t;
+  SY.push({id:SY.length,bd:d.bd,yh:d.yh,tb,tc:(d.ms?d.ms.split('|'):[]).concat(tc.split('|')).filter(Boolean),mach:mach?mach.split(','):[],luoi:luoi?luoi.split(','):[],reu:reu?reu.split(','):[],bc:bc?bc.split(','):[],pt,bai,note:note||'',rx:parseRx(FM[bai]||'')});}));
+const HERBS=[
+['Hoàng kỳ','Bổ khí',180],['Đảng sâm','Bổ khí',300],['Bạch truật','Bổ khí',150],['Cam thảo','Bổ khí',100],['Hoài sơn','Bổ khí',80],['Đại táo','Bổ khí',100],
+['Đương quy','Bổ huyết',250],['Thục địa','Bổ huyết',150],['Bạch thược','Bổ huyết',200],['Long nhãn','Bổ huyết',200],
+['Mạch môn','Bổ âm',150],['Câu kỷ tử','Bổ âm',300],['Sơn thù','Bổ âm',250],['Ngũ vị tử','Cố sáp',350],['Đỗ trọng','Bổ dương',200],
+['Tang ký sinh','Trừ phong thấp',120],['Độc hoạt','Trừ phong thấp',200],['Khương hoạt','Trừ phong thấp',400],
+['Phòng phong','Giải biểu',200],['Kinh giới','Giải biểu',80],['Quế chi','Giải biểu',100],['Ma hoàng','Giải biểu',150],['Bạch chỉ','Giải biểu',120],['Bạc hà','Giải biểu',80],['Sài hồ','Giải biểu',350],['Thăng ma','Giải biểu',200],['Sinh khương','Giải biểu',60],
+['Cúc hoa','Thanh nhiệt',400],['Kim ngân hoa','Thanh nhiệt',450],['Liên kiều','Thanh nhiệt',200],['Hoàng cầm','Thanh nhiệt',200],['Đan bì','Thanh nhiệt',250],
+['Bán hạ','Hóa đờm',300],['Cát cánh','Hóa đờm',200],['Hạnh nhân','Hóa đờm',150],
+['Trần bì','Lý khí',120],['Mộc hương','Lý khí',250],['Sa nhân','Lý khí',600],['Hoắc hương','Lý khí',100],
+['Xuyên khung','Hoạt huyết',250],['Đan sâm','Hoạt huyết',200],['Đào nhân','Hoạt huyết',300],['Hồng hoa','Hoạt huyết',900],['Ích mẫu','Hoạt huyết',80],['Ngưu tất','Hoạt huyết',150],
+['Phục linh','Lợi thủy',120],['Trạch tả','Lợi thủy',100],['Táo nhân','An thần',600],['Viễn chí','An thần',400],['Thiên ma','Bình can',800],['Câu đằng','Bình can',150],
+['Tiền hồ','Hóa đờm',200],['Chỉ xác','Lý khí',120],['Chỉ thực','Lý khí',150],['Đạm trúc diệp','Thanh nhiệt',100],['Đạm đậu xị','Giải biểu',100],['Ngưu bàng tử','Giải biểu',200],['Tử uyển','Hóa đờm',200],['Bách bộ','Hóa đờm',150],['Bạch tiền','Hóa đờm',200],['Tang diệp','Giải biểu',80],['Lô căn','Thanh nhiệt',100],['Tô tử','Hóa đờm',150],['Sa sâm','Bổ âm',400],['Ngọc trúc','Bổ âm',300],['Thiên hoa phấn','Thanh nhiệt',200],['Thạch cao','Thanh nhiệt',50],['Chi tử','Thanh nhiệt',150],['Thạch quyết minh','Bình can',100],['Dạ giao đằng','An thần',100],['Phục thần','An thần',250],['Sinh địa','Thanh nhiệt',150],['Xích thược','Hoạt huyết',250],['Long đởm thảo','Thanh nhiệt',300],['Mộc thông','Lợi thủy',150],['Xa tiền tử','Lợi thủy',100],['Trúc nhự','Hóa đờm',200],['Hoàng liên','Thanh nhiệt',600],['A giao','Bổ huyết',1500],['Cao lương khương','Ôn trung',200],['Hương phụ','Lý khí',120],['Tử tô diệp','Giải biểu',80],['Đại phúc bì','Lý khí',100],['Hậu phác','Lý khí',150],['Cát căn','Giải biểu',100],['Ý dĩ','Lợi thủy',100],['Liên nhục','Cố sáp',200],['Bổ cốt chỉ','Bổ dương',250],['Nhục đậu khấu','Cố sáp',600],['Ngô thù du','Ôn trung',300],['Hỏa ma nhân','Nhuận hạ',100],['Đại hoàng','Thanh nhiệt',150],['Ô dược','Lý khí',150],['Binh lang','Lý khí',150],['Thương truật','Táo thấp',150],['Tri mẫu','Thanh nhiệt',200],['Can khương','Ôn trung',150],['Nhục quế','Bổ dương',500],['Địa long','Bình can',400],['Huyền hồ','Hoạt huyết',300],['Thuyền thoái','Giải biểu',600],['Hà thủ ô','Bổ huyết',300],['Tân di','Giải biểu',200],['Thương nhĩ tử','Giải biểu',100],['Biển súc','Lợi thủy',100],['Cù mạch','Lợi thủy',100],['Hoạt thạch','Lợi thủy',50],['Huyền sâm','Thanh nhiệt',150]
+];
+const LOW={'Ma hoàng':180,'Hồng hoa':240,'Thiên ma':350};
+
+function seed(){
+  const d={
+    clinic:{name:'Phòng khám chuyên khoa Y học cổ truyền Phú Ân Nam',address:'Thôn Phú An Nam 3, xã Diên Khánh, tỉnh Khánh Hòa',phone:'',doctor:'',fee:50000},
+    seq:{bn:3,kb:1,hd:1,lh:2,h:HERBS.length},
+    herbs:HERBS.map((h,i)=>({id:'H'+pad(i+1),name:h[0],group:h[1],price:h[2],min:500,stock:LOW[h[0]]??(1200+(i*617)%3500)})),
+    procedures:[{id:'T1',name:'Châm cứu',price:80000},{id:'T2',name:'Điện châm',price:100000},{id:'T3',name:'Cứu ngải',price:70000},{id:'T4',name:'Xoa bóp bấm huyệt',price:120000},{id:'T5',name:'Giác hơi',price:60000},{id:'T6',name:'Xông hơi thuốc',price:100000}],
+    patients:[
+      {id:'BN0001',name:'Nguyễn Thị Lan',yob:1972,sex:'nu',phone:'0912 345 678',addr:'Thôn Phú An Nam 3, xã Diên Khánh, tỉnh Khánh Hòa',history:'Mất ngủ kéo dài, hay hồi hộp',allergy:'',created:today()},
+      {id:'BN0002',name:'Trần Quốc Hùng',yob:1965,sex:'nam',phone:'0987 654 321',addr:'Xã Diên Khánh, tỉnh Khánh Hòa',history:'Đau lưng mạn, thoái hóa cột sống thắt lưng',allergy:'Dị ứng hải sản',created:today()},
+      {id:'BN0003',name:'Lê Minh Thu',yob:1990,sex:'nu',phone:'0933 111 222',addr:'Xã Diên Khánh, tỉnh Khánh Hòa',history:'',allergy:'',created:today()}
+    ],
+    visits:[],invoices:[],
+    appts:[{id:'LH0001',pid:'BN0002',name:'Trần Quốc Hùng',phone:'0987 654 321',date:today(),time:'09:00',note:'Tái khám đau lưng',status:'cho'},
+           {id:'LH0002',pid:'BN0003',name:'Lê Minh Thu',phone:'0933 111 222',date:today(),time:'10:30',note:'Khám lần đầu',status:'cho'}]
+  };
+  const hid=n=>d.herbs.find(h=>h.name===n);
+  const rx=[['Sài hồ',12],['Đương quy',12],['Bạch thược',12],['Bạch truật',12],['Phục linh',12],['Cam thảo',6],['Bạc hà',4],['Sinh khương',4],['Táo nhân',12]].map(([n,g])=>({hid:hid(n).id,name:n,g,price:hid(n).price}));
+  const per=rx.reduce((a,r)=>a+r.g*r.price,0);
+  const procs=[{name:'Châm cứu',price:80000,qty:1}];
+  d.visits.push({id:'KB0001',pid:'BN0001',date:today(),reason:'Mất ngủ, hồi hộp, hay cáu gắt',vong:'Sắc mặt kém tươi, thần mệt',van:'',vanhoi:'Ngủ khó, hay mơ, miệng đắng, kinh nguyệt không đều',thiet:'Hai bên sườn căng tức',
+    mach:['Huyền','Tế'],tongue:['Nhạt'],coat:['Trắng mỏng'],bp:'110/70',pulse:'76',temp:'36.6',cdhd:'Rối loạn giấc ngủ',bd:'Thất miên',tb:'Can uất tỳ hư',bc:['Lý','Hư'],pt:'Sơ can giải uất, kiện tỳ dưỡng huyết',
+    rx,doses:7,usage:'Ngày 1 thang, sắc uống 2 lần (sáng, chiều), uống ấm sau ăn.',procs,advice:'Ngủ trước 23 giờ, hạn chế trà và cà phê buổi chiều.',followup:'',fee:50000,invoiceId:'HD0001',total:per*7+80000+50000});
+  d.invoices.push({id:'HD0001',vid:'KB0001',pid:'BN0001',date:today(),herbs:per*7,procs:80000,fee:50000,total:per*7+80000+50000,paid:true,method:'Tiền mặt',paidDate:today()});
+  d.seq.kb=1;d.seq.hd=1;
+  return d;
+}
+async function load(){
+  try{ if(window.storage){const r=await window.storage.get('ttyhct-db'); if(r&&r.value){db=JSON.parse(r.value);migrate();return;}} }catch(e){}
+  try{ const v=localStorage.getItem('ttyhct-db'); if(v){db=JSON.parse(v);migrate();return;} }catch(e){}
+  db=seed();
+}
+function migrate(){
+  let n=0;
+  HERBS.forEach(h=>{if(!db.herbs.some(x=>x.name===h[0])){db.seq.h=(db.seq.h||db.herbs.length)+1;db.herbs.push({id:'H'+pad(db.seq.h),name:h[0],group:h[1],price:h[2],min:500,stock:0});n++}});
+  if(n)save();
+}
+async function save(){
+  const j=JSON.stringify(db);
+  try{ if(window.storage) await window.storage.set('ttyhct-db',j); }catch(e){ console.error(e); }
+  try{ localStorage.setItem('ttyhct-db',j); }catch(e){}
+}
+const nextId=(k,p)=>{db.seq[k]=(db.seq[k]||0)+1;return p+String(db.seq[k]).padStart(4,'0')};
+const findHerb=n=>{n=(n||'').trim().toLowerCase();return n?db.herbs.find(h=>h.name.toLowerCase()===n):null};
+const patientOf=id=>db.patients.find(p=>p.id===id);
+
+/* ========== Giao diện chung ========== */
+const fld=(label,inner)=>`<label class="fld"><span>${label}</span>${inner}</label>`;
+const chips=(name,list,sel=[])=>`<div class="chips">${list.map(x=>`<label class="chip"><input type="checkbox" name="${name}" value="${esc(x)}" ${sel.includes(x)?'checked':''}><span>${esc(x)}</span></label>`).join('')}</div>`;
+function toast(msg,type){const t=$('#toast');t.textContent=msg;t.className='toast show '+(type==='err'?'err':'');clearTimeout(toastT);toastT=setTimeout(()=>t.className='toast',2800)}
+function openModal(html){const m=$('#modal');m.innerHTML=`<div class="mbox" role="dialog" aria-modal="true">${html}</div>`;m.hidden=false;setTimeout(()=>m.querySelector('input,select,textarea')?.focus(),40)}
+function closeModal(){const m=$('#modal');m.hidden=true;m.innerHTML=''}
+function ask(msg,fn,label='Xác nhận'){pendingConfirm=fn;openModal(`<h2>${esc(msg)}</h2><div class="actions"><button class="btn ghost" data-act="close">Hủy</button><button class="btn danger" data-act="doConfirm">${esc(label)}</button></div>`)}
+
+const NAV=[['home','Tổng quan'],['patients','Bệnh nhân'],['kb','Tra cứu'],['herbs','Kho thuốc'],['appts','Lịch hẹn'],['bills','Thu ngân']];
+function renderNav(){
+  const map={patient:'patients',visit:'patients',visitDetail:'patients'};
+  const cur=map[view.name]||view.name;
+  $('#nav').innerHTML=NAV.map(([k,l])=>`<button data-act="nav" data-to="${k}" class="${cur===k?'on':''}" ${cur===k?'aria-current="page"':''}>${l}</button>`).join('');
+  $('#clinic-name').textContent=db.clinic.name;
+}
+function go(name,params={}){view={name,...params};render();window.scrollTo(0,0)}
+function render(){
+  renderNav();applyPageStyle();
+  const V={kb:vKb,home:vHome,patients:vPatients,patient:vPatient,visit:vVisit,visitDetail:vVisitDetail,herbs:vHerbs,appts:vAppts,bills:vBills,settings:vSettings};
+  $('#main').innerHTML=V[view.name]();
+}
+
+/* ========== Tổng quan ========== */
+function vHome(){
+  const t=today();
+  const tv=db.visits.filter(v=>v.date===t).length;
+  const rev=db.invoices.filter(i=>i.paid&&i.paidDate===t).reduce((a,i)=>a+i.total,0);
+  const debt=db.invoices.filter(i=>!i.paid).reduce((a,i)=>a+i.total,0);
+  const low=db.herbs.filter(h=>h.stock<=h.min);
+  const ap=db.appts.filter(a=>a.date===t&&a.status==='cho').sort((a,b)=>a.time.localeCompare(b.time));
+  const rec=[...db.visits].reverse().slice(0,5);
+  return `<div class="page-h"><h1>Tổng quan hôm nay</h1><span class="sub">${fmtDate(t)}</span></div>
+  <div class="stats">
+    <div class="stat"><b>${tv}</b><span>Lượt khám hôm nay</span></div>
+    <div class="stat"><b>${money(rev)}</b><span>Đã thu hôm nay</span></div>
+    <div class="stat"><b>${money(debt)}</b><span>Chưa thu</span></div>
+    <div class="stat"><b>${low.length}</b><span>Vị thuốc sắp hết</span></div>
+  </div>
+  <div class="two">
+    <section class="card"><h2>Lịch hẹn còn chờ</h2><div class="list">${ap.length?ap.map(a=>`<div class="row static"><div><b>${esc(a.time)}</b> ${esc(a.name)}<div class="sub">${esc(a.note)}</div></div><button class="btn sm" data-act="apptVisit" data-id="${a.id}">Khám</button></div>`).join(''):'<p class="empty">Không còn lịch hẹn nào hôm nay.</p>'}</div></section>
+    <section class="card"><h2>Thuốc sắp hết</h2><div class="list">${low.length?low.slice(0,8).map(h=>`<button class="row" data-act="herbModal" data-id="${h.id}"><span>${esc(h.name)}</span><span class="tag bad">còn ${fmtG(h.stock)}</span></button>`).join('')+(low.length>8?`<p class="sub">và ${low.length-8} vị khác. Xem đầy đủ trong Kho thuốc.</p>`:''):'<p class="empty">Tất cả vị thuốc còn đủ tồn kho.</p>'}</div></section>
+  </div>
+  <section class="card"><h2>Lượt khám gần đây</h2><div class="list">${rec.length?rec.map(visitRow).join(''):'<p class="empty">Chưa có lượt khám. Chọn "Khám mới" để bắt đầu.</p>'}</div></section>`;
+}
+function visitRow(v){
+  const p=patientOf(v.pid)||{name:'(đã xóa)'};
+  return `<button class="row" data-act="visit" data-id="${v.id}"><div><b>${esc(p.name)}</b><div class="sub">${esc(v.bd||v.cdhd||v.reason||'')}</div></div><div class="r sub">${fmtDate(v.date)}<br>${money(v.total)}</div></button>`;
+}
+
+/* ========== Bệnh nhân ========== */
+function vPatients(){
+  return `<div class="page-h"><h1>Bệnh nhân</h1><button class="btn" data-act="patientModal">Thêm bệnh nhân</button></div>
+  <div class="card"><input id="q-bn" type="search" placeholder="Tìm theo tên, số điện thoại hoặc mã" aria-label="Tìm bệnh nhân" value="${esc(view.q||'')}"><div class="list" id="bn-list" style="margin-top:8px">${patientRows()}</div></div>`;
+}
+function lastVisit(pid){return [...db.visits].reverse().find(v=>v.pid===pid)}
+function patientRows(){
+  const q=(view.q||'').toLowerCase();
+  const l=db.patients.filter(p=>!q||(p.name+' '+p.phone+' '+p.id).toLowerCase().includes(q));
+  if(!l.length) return `<p class="empty">${q?'Không có bệnh nhân khớp "'+esc(view.q)+'".':'Chưa có bệnh nhân. Chọn "Thêm bệnh nhân" để tạo hồ sơ.'}</p>`;
+  return l.map(p=>{const lv=lastVisit(p.id);return `<button class="row" data-act="patient" data-id="${p.id}"><div><b>${esc(p.name)}</b><div class="sub">${p.id}, ${SEX[p.sex]||''}${age(p)?', '+age(p)+' tuổi':''}${p.phone?', '+esc(p.phone):''}</div></div><div class="r sub">${lv?'Khám '+fmtDate(lv.date):'Chưa khám'}</div></button>`}).join('');
+}
+function vPatient(){
+  const p=patientOf(view.id); if(!p) return '<p class="empty">Không tìm thấy hồ sơ.</p>';
+  const vs=db.visits.filter(v=>v.pid===p.id).reverse();
+  return `<div class="page-h"><h1>${esc(p.name)}</h1><div style="display:flex;gap:6px"><button class="btn ghost" data-act="patientModal" data-id="${p.id}">Sửa hồ sơ</button><button class="btn" data-act="newVisit" data-pid="${p.id}">Khám mới</button></div></div>
+  <section class="card"><dl class="kv"><dt>Mã</dt><dd>${p.id}</dd><dt>Giới, tuổi</dt><dd>${SEX[p.sex]||'—'}${age(p)?', '+age(p)+' tuổi (sinh '+p.yob+')':''}</dd><dt>Điện thoại</dt><dd>${esc(p.phone)||'—'}</dd><dt>Địa chỉ</dt><dd>${esc(p.addr)||'—'}</dd><dt>Tiền sử</dt><dd>${esc(p.history)||'—'}</dd><dt>Dị ứng</dt><dd>${p.allergy?'<span class="bad-t">'+esc(p.allergy)+'</span>':'—'}</dd></dl></section>
+  <section class="card"><h2>Lịch sử khám (${vs.length})</h2><div class="list">${vs.length?vs.map(visitRow).join(''):'<p class="empty">Chưa có lượt khám nào.</p>'}</div></section>
+  <button class="btn ghost" data-act="nav" data-to="patients">Quay lại danh sách</button>`;
+}
+function patientModal(id){
+  const p=id?patientOf(id):{};
+  openModal(`<h2>${id?'Sửa hồ sơ bệnh nhân':'Thêm bệnh nhân'}</h2>
+  ${fld('Họ và tên',`<input id="p-name" value="${esc(p.name)}">`)}
+  <div class="grid3">${fld('Năm sinh',`<input id="p-yob" type="number" inputmode="numeric" min="1900" max="2100" value="${esc(p.yob)}">`)}
+  ${fld('Giới tính',`<select id="p-sex"><option value="nu" ${p.sex==='nu'?'selected':''}>Nữ</option><option value="nam" ${p.sex==='nam'?'selected':''}>Nam</option></select>`)}
+  ${fld('Điện thoại',`<input id="p-phone" type="tel" value="${esc(p.phone)}">`)}</div>
+  ${fld('Địa chỉ',`<input id="p-addr" value="${esc(p.addr)}">`)}
+  ${fld('Tiền sử, bệnh nền',`<textarea id="p-history">${esc(p.history)}</textarea>`)}
+  ${fld('Dị ứng, lưu ý khi dùng thuốc',`<input id="p-allergy" value="${esc(p.allergy)}">`)}
+  <div class="actions"><button class="btn ghost" data-act="close">Hủy</button><button class="btn" data-act="savePatient" data-id="${id||''}">Lưu hồ sơ</button></div>`);
+}
+function savePatient(id){
+  const name=$('#p-name').value.trim(); if(!name) return toast('Nhập họ tên bệnh nhân','err');
+  const data={name,yob:+$('#p-yob').value||'',sex:$('#p-sex').value,phone:$('#p-phone').value.trim(),addr:$('#p-addr').value.trim(),history:$('#p-history').value.trim(),allergy:$('#p-allergy').value.trim()};
+  let p;
+  if(id){p=patientOf(id);Object.assign(p,data)} else {p={id:nextId('bn','BN'),created:today(),...data};db.patients.push(p)}
+  save();closeModal();toast('Đã lưu hồ sơ '+p.name);
+  if(view.name==='visit'){collectDraft();S.draft.pid=p.id}
+  render();
+}
+
+/* ========== Khám bệnh ========== */
+function newDraft(pid,apptId){
+  return {pid:pid||'',apptId:apptId||'',date:today(),reason:'',vong:'',van:'',vanhoi:'',thiet:'',mach:[],tongue:[],coat:[],bp:'',pulse:'',temp:'',cdhd:'',bd:'',tb:'',bc:[],pt:'',rx:[],doses:7,usage:'Ngày 1 thang, sắc uống 2 lần (sáng, chiều), uống ấm sau ăn.',procs:[],advice:'',followup:'',fee:db.clinic.fee||0};
+}
+function startVisit(pid,apptId){S.draft=newDraft(pid,apptId);go('visit')}
+function calc(d){
+  let per=0,grams=0;
+  const rows=d.rx.map(r=>{const h=findHerb(r.name);const g=+r.g||0;const cost=h?g*h.price:0;per+=cost;grams+=g;const need=g*d.doses;return {h,g,cost,need,short:!!h&&need>h.stock}});
+  const herbs=per*d.doses, procs=d.procs.reduce((a,p)=>a+p.price*p.qty,0);
+  return {rows,per,grams,herbs,procs,fee:+d.fee||0,total:herbs+procs+(+d.fee||0)};
+}
+function vVisit(){
+  if(!S.draft) S.draft=newDraft();
+  const d=S.draft;
+  return `<div class="page-h"><h1>Khám bệnh</h1></div>
+  <section class="card"><h2>1. Bệnh nhân</h2>
+    <div class="grid2">
+      ${fld('Bệnh nhân',`<select id="f-pid"><option value="">Chọn bệnh nhân…</option>${db.patients.map(p=>`<option value="${p.id}" ${d.pid===p.id?'selected':''}>${esc(p.name)} (${p.id})</option>`).join('')}</select>`)}
+      ${fld('Ngày khám',`<input id="f-date" type="date" value="${d.date}">`)}
+    </div>
+    <button class="btn ghost sm" data-act="patientModal">Thêm bệnh nhân mới</button>
+    <div id="allergy-note" class="sub" style="margin-top:6px">${allergyNote(d.pid)}</div>
+  </section>
+  <section class="card"><h2>2. Tứ chẩn</h2>
+    ${fld('Lý do khám, triệu chứng chính',`<textarea id="f-reason">${esc(d.reason)}</textarea>`)}
+    <div class="grid2">
+      ${fld('Vọng (nhìn: thần sắc, hình thể, da)',`<textarea id="f-vong">${esc(d.vong)}</textarea>`)}
+      ${fld('Văn (nghe tiếng nói, ho, thở; ngửi)',`<textarea id="f-van">${esc(d.van)}</textarea>`)}
+      ${fld('Vấn (hàn nhiệt, mồ hôi, ăn, ngủ, đại tiểu tiện)',`<textarea id="f-vanhoi">${esc(d.vanhoi)}</textarea>`)}
+      ${fld('Thiết (sờ nắn, ấn huyệt)',`<textarea id="f-thiet">${esc(d.thiet)}</textarea>`)}
+    </div>
+    <div class="fld"><span>Mạch</span>${chips('mach',MACH,d.mach)}</div>
+    <div class="fld"><span>Chất lưỡi</span>${chips('tongue',TONGUE,d.tongue)}</div>
+    <div class="fld"><span>Rêu lưỡi</span>${chips('coat',COAT,d.coat)}</div>
+    <div class="grid3">
+      ${fld('Huyết áp',`<input id="f-bp" placeholder="120/80" value="${esc(d.bp)}">`)}
+      ${fld('Mạch (lần/phút)',`<input id="f-pulse" inputmode="numeric" value="${esc(d.pulse)}">`)}
+      ${fld('Nhiệt độ (°C)',`<input id="f-temp" inputmode="decimal" value="${esc(d.temp)}">`)}
+    </div>
+  </section>
+  <section class="card"><h2>Gợi ý chẩn đoán</h2>
+    <p class="sub" style="margin-top:0">Dựa trên nội dung tứ chẩn, mạch và lưỡi ở trên. Kết quả chỉ để tham khảo.</p>
+    <button class="btn ghost" data-act="visitSuggest">Gợi ý chẩn đoán</button>
+  </section>
+  <section class="card"><h2>3. Chẩn đoán và pháp trị</h2>
+    <div class="grid2">
+      ${fld('Chẩn đoán theo y học hiện đại',`<input id="f-cdhd" value="${esc(d.cdhd)}">`)}
+      ${fld('Bệnh danh (YHCT)',`<input id="f-bd" value="${esc(d.bd)}">`)}
+    </div>
+    ${fld('Thể bệnh (biện chứng)',`<input id="f-tb" placeholder="Ví dụ: Can uất tỳ hư" value="${esc(d.tb)}">`)}
+    <div class="fld"><span>Bát cương</span>${chips('bc',BC,d.bc)}</div>
+    ${fld('Pháp trị',`<input id="f-pt" placeholder="Ví dụ: Sơ can giải uất, kiện tỳ dưỡng huyết" value="${esc(d.pt)}">`)}
+  </section>
+  <section class="card"><h2>4. Thang thuốc</h2>
+    <div class="tpl"><select id="tpl-sel" aria-label="Bài thuốc mẫu"><option value="">Bài thuốc mẫu (tham khảo)…</option>${TPL.map((t,i)=>`<option value="${i}">${esc(t.name)}</option>`).join('')}</select><button class="btn ghost" data-act="tplApply">Thêm</button></div>
+    <datalist id="herb-list">${db.herbs.map(h=>`<option value="${esc(h.name)}">`).join('')}</datalist>
+    <div id="rx">${rxHtml()}</div>
+    <button class="btn ghost sm" data-act="rxAdd">Thêm vị thuốc</button>
+    <div class="grid2" style="margin-top:10px">
+      ${fld('Số thang',`<input id="f-doses" type="number" inputmode="numeric" min="1" value="${d.doses}">`)}
+    </div>
+    ${fld('Cách sắc và uống',`<textarea id="f-usage">${esc(d.usage)}</textarea>`)}
+    <p class="sub" style="margin:0">Bài thuốc mẫu chỉ để tham khảo. Thầy thuốc cần gia giảm theo biện chứng của từng bệnh nhân.</p>
+  </section>
+  <section class="card"><h2>5. Thủ thuật</h2>
+    <div class="tpl"><select id="proc-sel" aria-label="Thủ thuật">${db.procedures.map(p=>`<option value="${p.id}">${esc(p.name)} (${money(p.price)})</option>`).join('')}</select><button class="btn ghost" data-act="procAdd">Thêm</button></div>
+    <div id="procs">${procsHtml()}</div>
+  </section>
+  <section class="card"><h2>6. Dặn dò và tái khám</h2>
+    ${fld('Dặn dò (ăn uống, sinh hoạt)',`<textarea id="f-advice">${esc(d.advice)}</textarea>`)}
+    ${fld('Ngày tái khám',`<input id="f-followup" type="date" value="${esc(d.followup)}">`)}
+  </section>
+  <section class="card"><h2>Thanh toán</h2>
+    ${fld('Công khám (đ)',`<input id="f-fee" type="number" inputmode="numeric" min="0" value="${d.fee}">`)}
+    <div id="totals">${totalsHtml()}</div>
+    <div class="actions"><button class="btn ghost" data-act="nav" data-to="patients">Hủy</button><button class="btn" data-act="saveVisit">Lưu và tạo hóa đơn</button></div>
+  </section>`;
+}
+function allergyNote(pid){const p=patientOf(pid);return p&&p.allergy?`<span class="bad-t">Lưu ý dị ứng: ${esc(p.allergy)}</span>`:(p&&p.history?'Tiền sử: '+esc(p.history):'')}
+function rxHtml(){
+  const d=S.draft,c=calc(d);
+  const rows=d.rx.map((r,i)=>`<div class="rx-row"><input list="herb-list" placeholder="Tên vị thuốc" value="${esc(r.name)}" data-rx="name" data-i="${i}" aria-label="Vị thuốc ${i+1}"><input type="number" inputmode="decimal" min="0" placeholder="g" value="${esc(r.g)}" data-rx="g" data-i="${i}" aria-label="Liều (g)"><button class="x" data-act="rxDel" data-i="${i}" aria-label="Xóa vị thuốc ${i+1}">×</button><small class="hint" id="hint-${i}">${hintText(c.rows[i],r)}</small></div>`).join('');
+  return (rows||'<p class="empty">Chưa có vị thuốc. Thêm từng vị hoặc chọn bài thuốc mẫu.</p>')+`<div id="rx-sum" class="sub">${rxSum(c)}</div>`;
+}
+function herbWarn(h){
+  const p=patientOf(S.draft.pid),w=[];
+  if(PREG.includes(h.name)&&p&&p.sex==='nu'&&age(p)>=14&&age(p)<=50) w.push('Thận trọng nếu đang có thai');
+  if(p&&p.allergy&&norm(p.allergy).includes(norm(h.name))) w.push('Bệnh nhân có ghi dị ứng liên quan');
+  return w.length?` <span class="warn-t">${w.join('. ')}.</span>`:'';
+}
+function hintText(x,r){
+  if(!r.name) return '';
+  if(!x.h) return '<span class="bad-t">Chưa có trong kho thuốc</span>';
+  if(x.short) return `<span class="bad-t">Không đủ tồn kho: cần ${fmtG(x.need)}, còn ${fmtG(x.h.stock)}</span>`+herbWarn(x.h);
+  return `${money(x.h.price)}/g, tồn ${fmtG(x.h.stock)}`+herbWarn(x.h);
+}
+const rxSum=c=>`Mỗi thang: ${fmtG(c.grams)}, ${money(c.per)}. Tổng tiền thuốc: ${money(c.herbs)}.`;
+function procsHtml(){
+  const d=S.draft;
+  if(!d.procs.length) return '<p class="empty">Chưa chọn thủ thuật.</p>';
+  return d.procs.map((p,i)=>`<div class="rx-row" style="grid-template-columns:1fr 70px 34px"><span>${esc(p.name)} <span class="sub">${money(p.price)}</span></span><input type="number" min="1" value="${p.qty}" data-pq="${i}" aria-label="Số lần ${esc(p.name)}"><button class="x" data-act="procDel" data-i="${i}" aria-label="Xóa thủ thuật">×</button></div>`).join('');
+}
+function totalsHtml(){
+  const c=calc(S.draft);
+  return `<div class="sumline"><span>Tiền thuốc</span><span>${money(c.herbs)}</span></div><div class="sumline"><span>Thủ thuật</span><span>${money(c.procs)}</span></div><div class="sumline"><span>Công khám</span><span>${money(c.fee)}</span></div><div class="sumline total"><span>Tổng cộng</span><span>${money(c.total)}</span></div>`;
+}
+function refreshCalc(){
+  const d=S.draft,c=calc(d);
+  const s=$('#rx-sum');if(s)s.innerHTML=rxSum(c);
+  d.rx.forEach((r,i)=>{const h=$('#hint-'+i);if(h)h.innerHTML=hintText(c.rows[i],r)});
+  const t=$('#totals');if(t)t.innerHTML=totalsHtml();
+}
+function collectDraft(){
+  const d=S.draft;if(!d||!$('#f-pid'))return;
+  d.pid=$('#f-pid').value;d.date=$('#f-date').value;
+  ['reason','vong','van','vanhoi','thiet','bp','pulse','temp','cdhd','bd','tb','pt','usage','advice','followup'].forEach(k=>{const e=$('#f-'+k);if(e)d[k]=e.value});
+  d.doses=Math.max(1,+$('#f-doses').value||1);d.fee=+$('#f-fee').value||0;
+  ['mach','tongue','coat','bc'].forEach(k=>{d[k]=$$(`input[name=${k}]:checked`).map(x=>x.value)});
+}
+function saveVisit(){
+  collectDraft();const d=S.draft;
+  if(!d.pid) return toast('Chọn bệnh nhân trước khi lưu','err');
+  if(!d.reason.trim()&&!d.bd.trim()&&!d.cdhd.trim()) return toast('Nhập lý do khám hoặc chẩn đoán','err');
+  const c=calc(d),rx=[];
+  for(let i=0;i<d.rx.length;i++){
+    const r=d.rx[i],x=c.rows[i];
+    if(!r.name.trim()&&!r.g) continue;
+    if(!x.h) return toast(`"${r.name||'Dòng '+(i+1)}" chưa có trong kho thuốc`,'err');
+    if(!(x.g>0)) return toast(`Nhập liều (g) cho ${x.h.name}`,'err');
+    if(x.short) return toast(`${x.h.name} không đủ tồn kho`,'err');
+    rx.push({hid:x.h.id,name:x.h.name,g:x.g,price:x.h.price});
+  }
+  const merged={};rx.forEach(r=>{if(merged[r.hid]){merged[r.hid].g+=r.g}else merged[r.hid]={...r}});
+  const rxFinal=Object.values(merged);
+  for(const r of rxFinal){const h=db.herbs.find(x=>x.id===r.hid);if(r.g*d.doses>h.stock) return toast(`${h.name} không đủ tồn kho`,'err')}
+  rxFinal.forEach(r=>{db.herbs.find(x=>x.id===r.hid).stock-=r.g*d.doses});
+  const vid=nextId('kb','KB'),hid=nextId('hd','HD');
+  const v={id:vid,pid:d.pid,date:d.date,reason:d.reason,vong:d.vong,van:d.van,vanhoi:d.vanhoi,thiet:d.thiet,mach:d.mach,tongue:d.tongue,coat:d.coat,bp:d.bp,pulse:d.pulse,temp:d.temp,cdhd:d.cdhd,bd:d.bd,tb:d.tb,bc:d.bc,pt:d.pt,rx:rxFinal,doses:d.doses,usage:d.usage,procs:d.procs,advice:d.advice,followup:d.followup,fee:c.fee,invoiceId:hid,total:c.total};
+  db.visits.push(v);
+  db.invoices.push({id:hid,vid,pid:d.pid,date:d.date,herbs:c.herbs,procs:c.procs,fee:c.fee,total:c.total,paid:false});
+  if(d.apptId){const a=db.appts.find(x=>x.id===d.apptId);if(a)a.status='xong'}
+  if(d.followup){db.appts.push({id:nextId('lh','LH'),pid:d.pid,name:patientOf(d.pid).name,phone:patientOf(d.pid).phone,date:d.followup,time:'08:00',note:'Tái khám',status:'cho'})}
+  S.draft=null;save();toast('Đã lưu lượt khám và tạo hóa đơn');go('visitDetail',{id:vid});
+}
+function vVisitDetail(){
+  const v=db.visits.find(x=>x.id===view.id);if(!v) return '<p class="empty">Không tìm thấy lượt khám.</p>';
+  const p=patientOf(v.pid)||{name:'(đã xóa)'},inv=db.invoices.find(i=>i.id===v.invoiceId);
+  const li=(l,x)=>x&&x.length?`<dt>${l}</dt><dd>${Array.isArray(x)?x.join(', '):esc(x)}</dd>`:'';
+  const gsum=v.rx.reduce((a,r)=>a+r.g,0);
+  return `<div class="page-h noprint"><h1>Lượt khám ${v.id}</h1><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" onclick="window.print()">In đơn thuốc</button><button class="btn ghost" data-act="copyRx" data-id="${v.id}">Kê lại đơn này</button><button class="btn ghost" data-act="prModal">Chỉnh mẫu in và logo</button></div></div>
+  ${rxSheet(v)}
+  <section class="card noprint"><h2>Hóa đơn ${inv?inv.id:''}</h2>${inv?`<div class="sumline"><span>Tổng cộng</span><b>${money(inv.total)}</b></div><div class="sumline"><span>Trạng thái</span>${inv.paid?`<span class="tag">Đã thu (${esc(inv.method)})</span>`:`<button class="btn sm" data-act="billModal" data-id="${inv.id}">Thu tiền</button>`}</div>`:''}</section>
+  <button class="btn ghost noprint" data-act="patient" data-id="${v.pid}">Hồ sơ bệnh nhân</button>`;
+}
+
+/* ========== Kho thuốc ========== */
+function vHerbs(){
+  view.mode=view.mode||'drawer';
+  return `<div class="page-h"><h1>Kho thuốc</h1><button class="btn" data-act="herbModal">Thêm vị thuốc</button></div>
+  <div class="card"><div style="display:flex;gap:8px;margin-bottom:10px"><input id="q-h" type="search" placeholder="Tìm vị thuốc hoặc nhóm" aria-label="Tìm vị thuốc" value="${esc(view.q||'')}"><div class="seg"><button data-act="herbMode" data-m="drawer" class="${view.mode==='drawer'?'on':''}">Ngăn kéo</button><button data-act="herbMode" data-m="list" class="${view.mode==='list'?'on':''}">Danh sách</button></div></div><div id="h-body">${herbBody()}</div></div>`;
+}
+function herbBody(){
+  const q=(view.q||'').toLowerCase();
+  const l=db.herbs.filter(h=>!q||(h.name+' '+h.group).toLowerCase().includes(q));
+  if(!l.length) return '<p class="empty">Không có vị thuốc khớp. Chọn "Thêm vị thuốc" để thêm mới.</p>';
+  if(view.mode==='list') return `<div class="list">${l.map(h=>`<button class="row" data-act="herbModal" data-id="${h.id}"><div><b>${esc(h.name)}</b><div class="sub">${esc(h.group)}, ${money(h.price)}/g</div></div><span class="tag ${h.stock<=h.min?'bad':''}">${fmtG(h.stock)}</span></button>`).join('')}</div>`;
+  return `<div class="cabinet">${l.map(h=>{const pct=Math.min(100,Math.round(h.stock/Math.max(h.min*6,1)*100));return `<button class="drawer ${h.stock<=h.min?'low':''}" data-act="herbModal" data-id="${h.id}" aria-label="${esc(h.name)}, tồn ${fmtG(h.stock)}"><span class="plate">${esc(h.name)}</span><span class="pull"></span><span class="g">${esc(h.group)}</span><span class="st">${fmtG(h.stock)}</span><span class="bar"><i style="width:${pct}%"></i></span></button>`}).join('')}</div>`;
+}
+function herbModal(id){
+  const h=id?db.herbs.find(x=>x.id===id):{};
+  openModal(`<h2>${id?esc(h.name):'Thêm vị thuốc'}</h2>
+  <div class="grid2">${fld('Tên vị thuốc',`<input id="h-name" value="${esc(h.name)}">`)}${fld('Nhóm',`<input id="h-group" value="${esc(h.group)}" placeholder="Ví dụ: Bổ khí">`)}</div>
+  <div class="grid3">${fld('Giá bán (đ/g)',`<input id="h-price" type="number" inputmode="numeric" min="0" value="${h.price??''}">`)}${fld('Tồn kho (g)',`<input id="h-stock" type="number" inputmode="numeric" min="0" value="${h.stock??0}">`)}${fld('Cảnh báo khi còn (g)',`<input id="h-min" type="number" inputmode="numeric" min="0" value="${h.min??500}">`)}</div>
+  ${id?fld('Nhập thêm (g)',`<input id="h-add" type="number" inputmode="numeric" min="0" placeholder="Số gram vừa nhập kho">`):''}
+  <div class="actions">${id?`<button class="btn danger" data-act="delHerb" data-id="${id}">Xóa</button>`:''}<button class="btn ghost" data-act="close">Hủy</button><button class="btn" data-act="saveHerb" data-id="${id||''}">Lưu</button></div>`);
+}
+function saveHerb(id){
+  const name=$('#h-name').value.trim();if(!name) return toast('Nhập tên vị thuốc','err');
+  const dup=db.herbs.find(h=>h.name.toLowerCase()===name.toLowerCase()&&h.id!==id);if(dup) return toast('Vị thuốc này đã có trong kho','err');
+  const data={name,group:$('#h-group').value.trim()||'Khác',price:+$('#h-price').value||0,stock:(+$('#h-stock').value||0)+(+($('#h-add')?.value)||0),min:+$('#h-min').value||0};
+  if(id)Object.assign(db.herbs.find(h=>h.id===id),data);else db.herbs.push({id:nextId('h','H'),...data});
+  save();closeModal();toast('Đã lưu '+name);render();
+}
+
+/* ========== Lịch hẹn ========== */
+function vAppts(){
+  view.date=view.date||today();
+  const l=db.appts.filter(a=>a.date===view.date).sort((a,b)=>a.time.localeCompare(b.time));
+  const st={cho:['Chờ','warn'],xong:['Đã khám',''],huy:['Đã hủy','bad']};
+  return `<div class="page-h"><h1>Lịch hẹn</h1><button class="btn" data-act="apptModal">Thêm lịch hẹn</button></div>
+  <div class="card">${fld('Ngày',`<input id="appt-date" type="date" value="${view.date}">`)}
+  <div class="list">${l.length?l.map(a=>`<div class="row static"><div><b>${esc(a.time)}</b> ${esc(a.name)} <span class="tag ${st[a.status][1]}">${st[a.status][0]}</span><div class="sub">${esc(a.note)}${a.phone?', '+esc(a.phone):''}</div></div><div style="display:flex;gap:6px">${a.status==='cho'?`<button class="btn sm" data-act="apptVisit" data-id="${a.id}">Khám</button><button class="btn sm ghost" data-act="apptCancel" data-id="${a.id}">Hủy</button>`:''}</div></div>`).join(''):'<p class="empty">Không có lịch hẹn trong ngày này. Chọn "Thêm lịch hẹn" để đặt lịch.</p>'}</div></div>`;
+}
+function apptModal(){
+  openModal(`<h2>Thêm lịch hẹn</h2>
+  ${fld('Bệnh nhân đã có hồ sơ',`<select id="a-pid"><option value="">Khách mới (nhập tên bên dưới)</option>${db.patients.map(p=>`<option value="${p.id}">${esc(p.name)} (${p.id})</option>`).join('')}</select>`)}
+  <div class="grid2">${fld('Họ tên (nếu khách mới)',`<input id="a-name">`)}${fld('Điện thoại',`<input id="a-phone" type="tel">`)}</div>
+  <div class="grid2">${fld('Ngày',`<input id="a-date" type="date" value="${view.date||today()}">`)}${fld('Giờ',`<input id="a-time" type="time" value="08:00">`)}</div>
+  ${fld('Ghi chú',`<input id="a-note" placeholder="Khám lần đầu, tái khám, châm cứu…">`)}
+  <div class="actions"><button class="btn ghost" data-act="close">Hủy</button><button class="btn" data-act="saveAppt">Lưu lịch hẹn</button></div>`);
+}
+function saveAppt(){
+  const pid=$('#a-pid').value,p=patientOf(pid),name=p?p.name:$('#a-name').value.trim();
+  if(!name) return toast('Chọn bệnh nhân hoặc nhập họ tên','err');
+  db.appts.push({id:nextId('lh','LH'),pid,name,phone:p?p.phone:$('#a-phone').value.trim(),date:$('#a-date').value,time:$('#a-time').value,note:$('#a-note').value.trim(),status:'cho'});
+  view.date=$('#a-date').value;save();closeModal();toast('Đã thêm lịch hẹn');render();
+}
+function apptVisit(id){
+  const a=db.appts.find(x=>x.id===id);if(!a)return;
+  if(a.pid) return startVisit(a.pid,a.id);
+  const p={id:nextId('bn','BN'),name:a.name,yob:'',sex:'nu',phone:a.phone,addr:'',history:'',allergy:'',created:today()};
+  db.patients.push(p);a.pid=p.id;save();startVisit(p.id,a.id);toast('Đã tạo hồ sơ mới cho '+p.name);
+}
+
+/* ========== Thu ngân ========== */
+function vBills(){
+  view.f=view.f||'chua';
+  const all=[...db.invoices].reverse();
+  const l=all.filter(i=>view.f==='all'||(view.f==='chua'?!i.paid:i.paid));
+  const sum=l.reduce((a,i)=>a+i.total,0);
+  return `<div class="page-h"><h1>Thu ngân</h1><div class="seg"><button data-act="billFilter" data-f="chua" class="${view.f==='chua'?'on':''}">Chưa thu</button><button data-act="billFilter" data-f="da" class="${view.f==='da'?'on':''}">Đã thu</button><button data-act="billFilter" data-f="all" class="${view.f==='all'?'on':''}">Tất cả</button></div></div>
+  <div class="card"><div class="sumline"><span>${l.length} hóa đơn</span><b>${money(sum)}</b></div><div class="list">${l.length?l.map(i=>{const p=patientOf(i.pid)||{name:'(đã xóa)'};return `<button class="row" data-act="billModal" data-id="${i.id}"><div><b>${esc(p.name)}</b><div class="sub">${i.id}, ${fmtDate(i.date)}</div></div><div class="r"><b>${money(i.total)}</b><br><span class="tag ${i.paid?'':'warn'}">${i.paid?'Đã thu':'Chưa thu'}</span></div></button>`}).join(''):'<p class="empty">Không có hóa đơn nào ở mục này.</p>'}</div></div>`;
+}
+function billModal(id){
+  const i=db.invoices.find(x=>x.id===id);if(!i)return;
+  const p=patientOf(i.pid)||{name:'(đã xóa)'};
+  openModal(`<h2>Hóa đơn ${i.id}</h2><p class="sub" style="margin-top:0">${esc(p.name)}, ${fmtDate(i.date)}</p>
+  <div class="sumline"><span>Tiền thuốc</span><span>${money(i.herbs)}</span></div><div class="sumline"><span>Thủ thuật</span><span>${money(i.procs)}</span></div><div class="sumline"><span>Công khám</span><span>${money(i.fee)}</span></div><div class="sumline total"><span>Tổng cộng</span><span>${money(i.total)}</span></div>
+  ${i.paid?`<p><span class="tag">Đã thu ngày ${fmtDate(i.paidDate)} (${esc(i.method)})</span></p>`:fld('Hình thức thanh toán',`<select id="b-method"><option>Tiền mặt</option><option>Chuyển khoản</option><option>Thẻ</option></select>`)}
+  <div class="actions"><button class="btn ghost" data-act="close">Đóng</button><button class="btn ghost" data-act="visit" data-id="${i.vid}">Xem đơn khám</button>${i.paid?'':`<button class="btn" data-act="payBill" data-id="${i.id}">Xác nhận đã thu</button>`}</div>`);
+}
+
+/* ========== Cài đặt ========== */
+function vSettings(){
+  const c=db.clinic;
+  return `<div class="page-h"><h1>Cài đặt</h1></div>
+  <section class="card"><h2>Thông tin phòng khám</h2>
+    ${fld('Tên phòng khám',`<input id="s-name" value="${esc(c.name)}">`)}
+    <div class="grid2">${fld('Địa chỉ',`<input id="s-addr" value="${esc(c.address)}">`)}${fld('Điện thoại',`<input id="s-phone" value="${esc(c.phone)}">`)}</div>
+    <div class="grid2">${fld('Thầy thuốc phụ trách',`<input id="s-doctor" value="${esc(c.doctor)}">`)}${fld('Công khám mặc định (đ)',`<input id="s-fee" type="number" inputmode="numeric" value="${c.fee}">`)}</div>
+  </section>
+  <section class="card"><h2>Logo và mẫu đơn thuốc</h2>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="logo-prev">${c.logo?`<img src="${c.logo}" alt="Logo hiện tại">`:'<span class="sub">Chưa có logo</span>'}</div><button class="btn" data-act="prModal">Chỉnh logo và mẫu đơn</button></div>
+    <p class="sub" style="margin-bottom:0">Chọn logo, khổ giấy, cỡ chữ, nội dung hiện trên đơn và lời dặn cuối đơn.</p>
+  </section>
+  <section class="card"><h2>Bảng giá thủ thuật</h2><div id="set-procs">${db.procedures.map((p,i)=>`<div class="rx-row" style="grid-template-columns:1fr 120px 34px"><input data-sp="name" data-i="${i}" value="${esc(p.name)}" aria-label="Tên thủ thuật"><input data-sp="price" data-i="${i}" type="number" inputmode="numeric" value="${p.price}" aria-label="Giá"><button class="x" data-act="spDel" data-i="${i}" aria-label="Xóa thủ thuật">×</button></div>`).join('')}</div><button class="btn ghost sm" data-act="spAdd">Thêm thủ thuật</button></section>
+  <div class="actions" style="margin:0 0 12px"><button class="btn" data-act="saveSettings">Lưu cài đặt</button></div>
+  <section class="card"><h2>Sao lưu dữ liệu</h2><p class="sub" style="margin-top:0">Sao chép đoạn mã bên dưới và lưu vào nơi an toàn. Khi cần, dán lại vào ô này để khôi phục.</p><textarea id="s-backup" style="min-height:110px;font-size:.78rem" aria-label="Dữ liệu sao lưu">${esc(JSON.stringify(db))}</textarea>
+  <div class="actions"><button class="btn ghost" data-act="copyBackup">Sao chép</button><button class="btn" data-act="importData">Khôi phục từ nội dung trên</button></div></section>
+  <section class="card"><h2>Đặt lại</h2><p class="sub" style="margin-top:0">Xóa toàn bộ dữ liệu hiện tại và quay về dữ liệu mẫu.</p><button class="btn danger" data-act="resetData">Đặt lại dữ liệu mẫu</button></section>`;
+}
+function saveSettings(){
+  const c=db.clinic;c.name=$('#s-name').value.trim()||c.name;c.address=$('#s-addr').value.trim();c.phone=$('#s-phone').value.trim();c.doctor=$('#s-doctor').value.trim();c.fee=+$('#s-fee').value||0;
+  const rows=$$('#set-procs .rx-row');
+  db.procedures=rows.map((r,i)=>({id:db.procedures[i]?.id||'T'+Date.now()+i,name:$('[data-sp=name]',r).value.trim(),price:+$('[data-sp=price]',r).value||0})).filter(p=>p.name);
+  save();toast('Đã lưu cài đặt');render();
+}
+function syncProcRows(){db.procedures=$$('#set-procs .rx-row').map((r,i)=>({id:db.procedures[i]?.id||'T'+Date.now()+i,name:$('[data-sp=name]',r).value,price:+$('[data-sp=price]',r).value||0}))}
+
+/* ========== Gợi ý chẩn đoán và tra cứu ========== */
+const SYN=[['kho ngu','mat ngu'],['nhuc dau','dau dau'],['dau nua dau','dau dau'],['dau da day','dau thuong vi'],['nghet mui','ngat mui'],['di ngoai long','tieu chay'],['tieu kho','tieu rat']];
+const norm=t=>{let x=String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]+/g,' ').trim();SYN.forEach(([a,b])=>{x=x.split(a).join(b)});return x};
+function kwMatch(kw,set,text){
+  const k=norm(kw);if(!k)return false;
+  if((' '+text+' ').includes(' '+k+' '))return true;
+  const w=k.split(' ');
+  if(w.length<2||new Set(w).size<w.length)return false;
+  const need=w.length<=2?w.length:Math.ceil(w.length*0.66);
+  return w.filter(x=>set.has(x)).length>=need;
+}
+function suggest(text,mach,tongue,coat){
+  const t=norm(text),set=new Set(t.split(' ').filter(Boolean));
+  return SY.map(s=>{
+    const m=s.tc.filter(k=>kwMatch(k,set,t)),un=s.tc.filter(k=>!m.includes(k));
+    const mmA=s.mach.filter(x=>mach.includes(x)),lmA=s.luoi.filter(x=>tongue.includes(x)),cmA=s.reu.filter(x=>coat.includes(x));
+    return {s,m,un,mmA,lmA,cmA,cov:m.length/s.tc.length,score:m.length*2+mmA.length*1.5+lmA.length+cmA.length};
+  }).filter(r=>r.m.length>0||r.mmA.length+r.lmA.length+r.cmA.length>=2)
+    .sort((a,b)=>b.score-a.score||b.cov-a.cov).slice(0,6);
+}
+function synBody(s){
+  const pw=s.rx.map(r=>r[0]).filter(n=>PREG.includes(n));
+  return `<dl class="kv wide"><dt>Triệu chứng</dt><dd>${s.tc.map(esc).join('; ')}</dd><dt>Mạch</dt><dd>${s.mach.join(', ')||'—'}</dd><dt>Lưỡi</dt><dd>${[...s.luoi,...s.reu.map(x=>'rêu '+x.toLowerCase())].join(', ')||'—'}</dd><dt>Bát cương</dt><dd>${s.bc.join(', ')||'—'}</dd><dt>Pháp trị</dt><dd>${esc(s.pt)}</dd><dt>Bài thuốc</dt><dd><b>${esc(s.bai)}</b>: ${s.rx.map(r=>esc(r[0])+' '+r[1]+' g').join(', ')}</dd></dl>${s.note?`<p class="warnbox">${esc(s.note)}</p>`:''}${pw.length?`<p class="sub">Thận trọng hoặc kị khi có thai: ${pw.map(esc).join(', ')}.</p>`:''}`;
+}
+function sugCard(r,mode){
+  const s=r.s,lv=r.cov>=0.5?['Khớp cao','']:r.cov>=0.3?['Khớp vừa','warn']:['Khớp thấp','mute'];
+  const ex=[r.mmA.length?'mạch '+r.mmA.join(', '):'',r.lmA.length?'lưỡi '+r.lmA.join(', '):'',r.cmA.length?'rêu '+r.cmA.join(', ').toLowerCase():''].filter(Boolean).join('; ');
+  return `<div class="sg"><div><b>${esc(s.bd)}</b>, thể ${esc(s.tb)} <span class="tag ${lv[1]}">${lv[0]}</span></div>
+  <div class="sub">Khớp ${r.m.length}/${s.tc.length} triệu chứng${ex?'; trùng '+esc(ex):''}. Tương ứng y học hiện đại: ${esc(s.yh)}.</div>
+  <div class="tags">${r.m.map(k=>`<span class="tag">${esc(k)}</span>`).join('')}</div>
+  ${r.un.length?`<div class="sub"><b>Nên hỏi thêm:</b> ${r.un.slice(0,6).map(esc).join('; ')}.</div>`:''}
+  <p style="margin:6px 0 0"><b>Pháp trị:</b> ${esc(s.pt)}. <b>Bài thuốc:</b> ${esc(s.bai)}.</p>
+  <details><summary class="sub">Xem chi tiết và thành phần bài thuốc</summary>${synBody(s)}</details>
+  <div class="btns">${mode==='visit'?`<button class="btn sm" data-act="kbApply" data-id="${s.id}">Áp dụng vào phiếu khám</button>`:`<button class="btn sm" data-act="kbUse" data-id="${s.id}">Khám theo thể này</button>`}</div></div>`;
+}
+function applySyn(d,s){
+  d.bd=s.bd;d.tb=s.tb;d.bc=[...s.bc];d.pt=s.pt;
+  s.rx.forEach(([n,g])=>{const e=d.rx.find(r=>r.name===n);if(e)e.g=g;else d.rx.push({name:n,g})});
+}
+function kbList(){
+  const q=norm(view.q||'');
+  const groups=KB.map(d=>({d,items:SY.filter(s=>s.bd===d.bd).filter(s=>!q||norm([s.bd,s.yh,s.tb,s.bai,s.pt,s.tc.join(' '),s.rx.map(r=>r[0]).join(' ')].join(' ')).includes(q))})).filter(g=>g.items.length);
+  if(!groups.length) return '<p class="empty">Không tìm thấy nội dung phù hợp. Thử từ khóa khác như tên bệnh, triệu chứng hoặc tên bài thuốc.</p>';
+  return groups.map(g=>`<details class="kbd" ${q?'open':''}><summary><b>${esc(g.d.bd)}</b> <span class="sub">${esc(g.d.yh)} (${g.items.length} thể)</span></summary>${g.items.map(s=>`<details class="kbt" ${q&&g.items.length<=3?'open':''}><summary>${esc(s.tb)} <span class="sub">${esc(s.bai)}</span></summary>${synBody(s)}<div class="actions"><button class="btn sm" data-act="kbUse" data-id="${s.id}">Khám theo thể này</button></div></details>`).join('')}</details>`).join('');
+}
+function vKb(){
+  return `<div class="page-h"><h1>Tra cứu chẩn đoán</h1></div>
+  <section class="card"><h2>Gợi ý chẩn đoán từ triệu chứng</h2>
+    <label class="fld"><span>Triệu chứng (cách nhau bằng dấu phẩy)</span><textarea id="kb-text" placeholder="Ví dụ: khó ngủ, hay mơ, hồi hộp, ăn kém, mệt mỏi">${esc(view.text||'')}</textarea></label>
+    <details style="margin-bottom:10px"><summary class="sub">Thêm mạch và lưỡi (không bắt buộc)</summary>
+      <div class="fld" style="margin-top:8px"><span>Mạch</span>${chips('mach',MACH,view.mach||[])}</div>
+      <div class="fld"><span>Chất lưỡi</span>${chips('tongue',TONGUE,view.tongue||[])}</div>
+      <div class="fld"><span>Rêu lưỡi</span>${chips('coat',COAT,view.coat||[])}</div>
+    </details>
+    <button class="btn" data-act="kbSuggest">Gợi ý chẩn đoán</button>
+    <div id="kb-res" style="margin-top:12px">${view.res||''}</div>
+    <p class="sub">${DISC} Hệ thống chưa hiểu câu phủ định, vì vậy chỉ nhập các triệu chứng người bệnh có.</p>
+  </section>
+  <section class="card"><h2>Ngân hàng bệnh và bài thuốc</h2>
+    <input id="q-kb" type="search" placeholder="Tìm theo bệnh, triệu chứng hoặc bài thuốc" aria-label="Tìm trong ngân hàng dữ liệu" value="${esc(view.q||'')}">
+    <div id="kb-list" style="margin-top:10px">${kbList()}</div>
+  </section>`;
+}
+
+/* ========== Xử lý sự kiện ========== */
+const A={
+  nav:d=>{if(d.to==='patients')view.q='';go(d.to)},
+  close:()=>closeModal(),
+  doConfirm:()=>{const f=pendingConfirm;pendingConfirm=null;closeModal();f&&f()},
+  newVisit:d=>startVisit(d.pid||''),
+  visitSuggest:()=>{
+    collectDraft();const d=S.draft;
+    const res=suggest([d.reason,d.vong,d.van,d.vanhoi,d.thiet].join(' , '),d.mach,d.tongue,d.coat);
+    openModal(`<h2>Gợi ý chẩn đoán</h2><p class="sub" style="margin-top:0">${DISC}</p>${res.length?res.map(r=>sugCard(r,'visit')).join(''):'<p class="empty">Chưa tìm thấy thể bệnh phù hợp. Hãy nhập thêm triệu chứng cụ thể ở lý do khám, vấn chẩn, thiết chẩn, hoặc chọn mạch và lưỡi.</p>'}<div class="actions"><button class="btn ghost" data-act="close">Đóng</button></div>`);
+  },
+  kbApply:d=>{collectDraft();applySyn(S.draft,SY[+d.id]);closeModal();render();toast('Đã chép thể bệnh, pháp trị và bài thuốc. Hãy gia giảm theo biện chứng.')},
+  kbUse:d=>{S.draft=newDraft();applySyn(S.draft,SY[+d.id]);go('visit');toast('Đã chép thể bệnh và bài thuốc vào phiếu khám. Hãy chọn bệnh nhân và gia giảm.')},
+  kbSuggest:()=>{
+    view.text=$('#kb-text').value;
+    ['mach','tongue','coat'].forEach(k=>{view[k]=$$(`input[name=${k}]:checked`).map(x=>x.value)});
+    const res=suggest(view.text,view.mach,view.tongue,view.coat);
+    view.res=res.length?res.map(r=>sugCard(r,'kb')).join(''):'<p class="empty">Chưa tìm thấy thể bệnh phù hợp. Hãy nhập thêm triệu chứng cụ thể: vị trí đau, hàn nhiệt, mồ hôi, ăn ngủ, đại tiểu tiện.</p>';
+    $('#kb-res').innerHTML=view.res;
+  },
+  patient:d=>{closeModal();go('patient',{id:d.id})},
+  patientModal:d=>patientModal(d.id),
+  savePatient:d=>savePatient(d.id),
+  visit:d=>{closeModal();go('visitDetail',{id:d.id})},
+  saveVisit:()=>saveVisit(),
+  rxAdd:()=>{collectRxOnly();S.draft.rx.push({name:'',g:''});$('#rx').innerHTML=rxHtml();const i=$$('#rx input[data-rx=name]');i[i.length-1]?.focus()},
+  rxDel:d=>{S.draft.rx.splice(+d.i,1);$('#rx').innerHTML=rxHtml();refreshCalc()},
+  tplApply:()=>{
+    const i=$('#tpl-sel').value;if(i==='')return toast('Chọn một bài thuốc mẫu','err');
+    S.draft.rx=S.draft.rx.filter(r=>r.name||r.g);
+    TPL[+i].rows.forEach(([n,g])=>{const e=S.draft.rx.find(r=>r.name===n);if(e)e.g=g;else S.draft.rx.push({name:n,g})});
+    if(!S.draft.bd&&!S.draft.pt){}
+    $('#rx').innerHTML=rxHtml();refreshCalc();toast('Đã thêm '+TPL[+i].name+'. Hãy gia giảm theo biện chứng.');
+  },
+  procAdd:()=>{const p=db.procedures.find(x=>x.id===$('#proc-sel').value);if(!p)return;const e=S.draft.procs.find(x=>x.name===p.name);if(e)e.qty++;else S.draft.procs.push({name:p.name,price:p.price,qty:1});$('#procs').innerHTML=procsHtml();refreshCalc()},
+  procDel:d=>{S.draft.procs.splice(+d.i,1);$('#procs').innerHTML=procsHtml();refreshCalc()},
+  copyRx:d=>{const v=db.visits.find(x=>x.id===d.id);S.draft=newDraft(v.pid);S.draft.rx=v.rx.map(r=>({name:r.name,g:r.g}));S.draft.doses=v.doses;S.draft.usage=v.usage;S.draft.pt=v.pt;S.draft.bd=v.bd;S.draft.tb=v.tb;go('visit');toast('Đã chép đơn thuốc cũ. Hãy kiểm tra lại trước khi lưu.')},
+  herbModal:d=>herbModal(d.id),saveHerb:d=>saveHerb(d.id),
+  delHerb:d=>ask('Xóa vị thuốc này khỏi kho?',()=>{db.herbs=db.herbs.filter(h=>h.id!==d.id);save();toast('Đã xóa vị thuốc');render()},'Xóa'),
+  herbMode:d=>{view.mode=d.m;render()},
+  apptModal:()=>apptModal(),saveAppt:()=>saveAppt(),apptVisit:d=>apptVisit(d.id),
+  apptCancel:d=>{db.appts.find(a=>a.id===d.id).status='huy';save();render()},
+  billFilter:d=>{view.f=d.f;render()},
+  billModal:d=>billModal(d.id),
+  payBill:d=>{const i=db.invoices.find(x=>x.id===d.id);i.paid=true;i.method=$('#b-method').value;i.paidDate=today();save();closeModal();toast('Đã ghi nhận thanh toán');render()},
+  saveSettings:()=>saveSettings(),
+  spAdd:()=>{syncProcRows();db.procedures.push({id:'T'+Date.now(),name:'',price:0});render()},
+  spDel:d=>{syncProcRows();db.procedures.splice(+d.i,1);render()},
+  copyBackup:()=>{const t=$('#s-backup');t.select();try{navigator.clipboard.writeText(t.value).then(()=>toast('Đã sao chép dữ liệu'),()=>toast('Hãy nhấn giữ và sao chép thủ công'))}catch(e){toast('Hãy nhấn giữ và sao chép thủ công')}},
+  importData:()=>{
+    let n;try{n=JSON.parse($('#s-backup').value);if(!n.patients||!n.herbs||!n.clinic)throw 0}catch(e){return toast('Nội dung không phải dữ liệu sao lưu hợp lệ','err')}
+    ask('Thay toàn bộ dữ liệu hiện tại bằng bản sao lưu?',()=>{db=n;save();toast('Đã khôi phục dữ liệu');go('home')},'Khôi phục');
+  },
+  resetData:()=>ask('Xóa toàn bộ dữ liệu và quay về dữ liệu mẫu?',()=>{db=seed();S.draft=null;save();toast('Đã đặt lại dữ liệu mẫu');go('home')},'Đặt lại')
+};
+function collectRxOnly(){/* rx đã được cập nhật theo sự kiện nhập */}
+document.addEventListener('click',e=>{
+  if(e.target.id==='modal'){closeModal();return}
+  const t=e.target.closest('[data-act]');if(!t)return;
+  const f=A[t.dataset.act];if(f)f(t.dataset,t,e);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)closeModal()});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='q-bn'){view.q=t.value;$('#bn-list').innerHTML=patientRows()}
+  else if(t.id==='q-h'){view.q=t.value;$('#h-body').innerHTML=herbBody()}
+  else if(t.id==='q-kb'){view.q=t.value;$('#kb-list').innerHTML=kbList()}
+  else if(t.dataset.rx==='g'){S.draft.rx[+t.dataset.i].g=t.value;refreshCalc()}
+  else if(t.dataset.pq!==undefined){S.draft.procs[+t.dataset.pq].qty=Math.max(1,+t.value||1);refreshCalc()}
+  else if(t.id==='f-doses'){S.draft.doses=Math.max(1,+t.value||1);refreshCalc()}
+  else if(t.id==='f-fee'){S.draft.fee=+t.value||0;refreshCalc()}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.rx==='name'){
+    const i=+t.dataset.i;const h=findHerb(t.value);
+    S.draft.rx[i].name=h?h.name:t.value;
+    $('#rx').innerHTML=rxHtml();
+    if(h)$(`#rx input[data-rx=g][data-i="${i}"]`)?.focus();
+  }
+  else if(t.id==='f-pid'){S.draft.pid=t.value;$('#allergy-note').innerHTML=allergyNote(t.value);refreshCalc()}
+  else if(t.id==='appt-date'){view.date=t.value||today();render()}
+});
+
+/* ========== Mẫu đơn thuốc, logo và tùy chỉnh bản in ========== */
+const PR_DEF={paper:'A5',showLogo:true,logoSize:70,logoPos:'left',title:'ĐƠN THUỐC',tagline:'',cols:2,fs:11,tuchan:true,vitals:true,procs:true,price:false,follow:true,sign:'Thầy thuốc khám bệnh',footer:'Khám lại xin mang theo đơn này.'};
+const pr=()=>Object.assign({},PR_DEF,(db&&db.clinic&&db.clinic.print)||{});
+function applyPageStyle(){
+  let el=$('#page-style');
+  if(!el){el=document.createElement('style');el.id='page-style';document.head.appendChild(el)}
+  el.textContent='@page{size:'+pr().paper+' portrait;margin:10mm}';
+}
+function rxSheet(v){
+  const o=pr(),c=db.clinic,p=patientOf(v.pid)||{name:'(đã xóa)'};
+  const inv=db.invoices.find(i=>i.id===v.invoiceId);
+  const gsum=v.rx.reduce((a,r)=>a+r.g,0);
+  const P=(l,x)=>{const t=Array.isArray(x)?x.join(', '):x;return t&&String(t).trim()?`<p><b>${l}:</b> ${esc(t)}</p>`:''};
+  const logo=o.showLogo&&c.logo?`<img class="rx-logo" src="${c.logo}" alt="Logo ${esc(c.name)}" style="height:${o.logoSize}px">`:'';
+  const [yy,mm,dd]=String(v.date||'').split('-');
+  const tuchan=o.tuchan?P('Vọng',v.vong)+P('Văn',v.van)+P('Vấn',v.vanhoi)+P('Thiết',v.thiet):'';
+  const vit=o.vitals?P('Mạch',v.mach)+P('Lưỡi',[...(v.tongue||[]),...(v.coat||[]).map(x=>'rêu '+x.toLowerCase())])+(v.bp||v.pulse||v.temp?P('Sinh hiệu',[v.bp&&'HA '+v.bp,v.pulse&&v.pulse+' lần/phút',v.temp&&v.temp+' °C'].filter(Boolean)):''):'';
+  const dx=P('Chẩn đoán YHHĐ',v.cdhd)+P('Bệnh danh, thể bệnh',[v.bd,v.tb].filter(Boolean).join(', '))+(o.tuchan?P('Bát cương',v.bc):'')+P('Pháp trị',v.pt);
+  const herbs=v.rx.length?`<p style="margin-top:8px"><b>Thang thuốc</b> (${v.doses} thang)</p>
+    <div class="rx-herbs" style="grid-template-columns:repeat(${o.cols},1fr)">${v.rx.map(r=>`<div class="hr"><span>${esc(r.name)}</span><b>${r.g} g</b></div>`).join('')}</div>
+    <p class="rx-sm">Gồm ${v.rx.length} vị, ${gsum} g mỗi thang.</p>${P('Cách dùng',v.usage)}${o.price&&inv?`<p><b>Tiền thuốc:</b> ${money(inv.herbs)}. <b>Tổng thanh toán:</b> ${money(inv.total)}</p>`:''}`:'';
+  const procs=o.procs&&v.procs.length?P('Thủ thuật',v.procs.map(x=>x.name+' x'+x.qty).join(', ')):'';
+  const follow=o.follow&&v.followup?P('Tái khám',fmtDate(v.followup)):'';
+  return `<div class="rx-sheet ${o.paper}" style="font-size:${o.fs}pt">
+    <div class="rx-head ${o.logoPos==='center'?'center':''}">${logo}<div class="rx-clinic"><b>${esc(c.name)}</b>${o.tagline?`<div>${esc(o.tagline)}</div>`:''}<div class="small">${esc(c.address)}</div>${c.phone?`<div class="small">ĐT: ${esc(c.phone)}</div>`:''}</div></div>
+    <div class="rx-title">${esc(o.title)}</div>
+    <p><b>Họ tên:</b> ${esc(p.name)}${age(p)?' &nbsp; <b>Tuổi:</b> '+age(p):''}${SEX[p.sex]?' &nbsp; <b>Giới:</b> '+SEX[p.sex]:''}</p>
+    ${P('Địa chỉ',p.addr)}
+    <p><b>Mã BN:</b> ${esc(v.pid)} &nbsp; <b>Ngày khám:</b> ${fmtDate(v.date)}</p>
+    ${P('Lý do khám',v.reason)}${tuchan}${vit}${dx}${herbs}${procs}${P('Dặn dò',v.advice)}${follow}
+    <div class="rx-sign"><div class="foot">${esc(o.footer)}</div><div class="rx-sig"><div>Ngày ${esc(dd)} tháng ${esc(mm)} năm ${esc(yy)}</div><div><b>${esc(o.sign)}</b></div><div class="space"></div><div>${esc(c.doctor)}</div></div></div>
+  </div>`;
+}
+
+function prModal(){
+  const o=pr(),c=db.clinic;
+  const sel=(id,opts,val)=>`<select id="${id}">${opts.map(([v,l])=>`<option value="${v}" ${String(val)===String(v)?'selected':''}>${l}</option>`).join('')}</select>`;
+  const chk=(id,label,v)=>`<label class="chk"><input type="checkbox" id="${id}" ${v?'checked':''}> ${label}</label>`;
+  openModal(`<h2>Logo và mẫu đơn thuốc</h2>
+  <div class="fld"><span>Logo phòng khám</span>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <div id="pr-logo-prev" class="logo-prev">${c.logo?`<img src="${c.logo}" alt="Logo hiện tại">`:'<span class="sub">Chưa có logo</span>'}</div>
+      <label class="btn ghost sm" style="position:relative;cursor:pointer">Chọn ảnh logo<input id="pr-logo" class="vh" type="file" accept="image/*"></label>
+      <button class="btn ghost sm" data-act="prLogoDel">Xóa logo</button>
+    </div>
+    <p class="sub" style="margin:6px 0 0">Dùng ảnh PNG hoặc JPG. Ảnh được thu nhỏ và lưu trong máy, không gửi đi đâu.</p>
+  </div>
+  <div class="grid3">
+    ${fld('Vị trí logo',sel('pr-logoPos',[['left','Bên trái tên'],['center','Giữa, phía trên']],o.logoPos))}
+    ${fld('Cỡ logo',sel('pr-logoSize',[[50,'Nhỏ'],[70,'Vừa'],[100,'Lớn']],o.logoSize))}
+    ${fld('Khổ giấy',sel('pr-paper',[['A5','A5 (nửa tờ A4)'],['A4','A4']],o.paper))}
+  </div>
+  <div class="grid3">
+    ${fld('Cỡ chữ',sel('pr-fs',[[10,'Nhỏ'],[11,'Vừa'],[12,'Lớn']],o.fs))}
+    ${fld('Số cột vị thuốc',sel('pr-cols',[[1,'1 cột'],[2,'2 cột'],[3,'3 cột']],o.cols))}
+  </div>
+  ${fld('Tiêu đề đơn',`<input id="pr-title" value="${esc(o.title)}">`)}
+  ${fld('Dòng giới thiệu dưới tên phòng khám (không bắt buộc)',`<input id="pr-tagline" placeholder="Ví dụ: Châm cứu, bấm huyệt, dưỡng sinh" value="${esc(o.tagline)}">`)}
+  <div class="fld"><span>Nội dung hiện trên đơn</span>
+    ${chk('pr-showLogo','Hiện logo',o.showLogo)}${chk('pr-tuchan','Tứ chẩn và bát cương',o.tuchan)}${chk('pr-vitals','Mạch, lưỡi, sinh hiệu',o.vitals)}${chk('pr-procs','Thủ thuật',o.procs)}${chk('pr-follow','Ngày tái khám',o.follow)}${chk('pr-price','Tiền thuốc và tổng thanh toán',o.price)}
+  </div>
+  ${fld('Lời dặn cuối đơn',`<textarea id="pr-footer">${esc(o.footer)}</textarea>`)}
+  ${fld('Chức danh ở phần chữ ký',`<input id="pr-sign" value="${esc(o.sign)}">`)}
+  <p class="sub">Tên thầy thuốc ở cuối đơn lấy từ Cài đặt, mục Thông tin phòng khám. Sau khi lưu, mở đơn thuốc và bấm In để xem bản in hoặc lưu PDF.</p>
+  <div class="actions"><button class="btn ghost" data-act="close">Hủy</button><button class="btn" data-act="prSave">Lưu mẫu đơn</button></div>`);
+}
+function prSave(){
+  const g=id=>$('#'+id);
+  db.clinic.print={
+    paper:g('pr-paper').value,showLogo:g('pr-showLogo').checked,logoSize:+g('pr-logoSize').value,logoPos:g('pr-logoPos').value,
+    title:g('pr-title').value.trim()||'ĐƠN THUỐC',tagline:g('pr-tagline').value.trim(),cols:+g('pr-cols').value,fs:+g('pr-fs').value,
+    tuchan:g('pr-tuchan').checked,vitals:g('pr-vitals').checked,procs:g('pr-procs').checked,price:g('pr-price').checked,follow:g('pr-follow').checked,
+    sign:g('pr-sign').value.trim(),footer:g('pr-footer').value.trim()
+  };
+  save();closeModal();toast('Đã lưu mẫu đơn thuốc');render();
+}
+function prLogoLoad(file){
+  if(!file)return;
+  if(!/^image\//.test(file.type))return toast('Hãy chọn file ảnh PNG hoặc JPG','err');
+  const fr=new FileReader();
+  fr.onerror=()=>toast('Không đọc được file này','err');
+  fr.onload=()=>{
+    const img=new Image();
+    img.onerror=()=>toast('Không đọc được ảnh này','err');
+    img.onload=()=>{
+      const sc=Math.min(1,400/Math.max(img.width,img.height)),w=Math.max(1,Math.round(img.width*sc)),h=Math.max(1,Math.round(img.height*sc));
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(img,0,0,w,h);
+      let url=cv.toDataURL('image/png');
+      if(url.length>400000){
+        const c2=document.createElement('canvas');c2.width=w;c2.height=h;const x=c2.getContext('2d');
+        x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);url=c2.toDataURL('image/jpeg',0.85);
+      }
+      db.clinic.logo=url;save();
+      const pv=$('#pr-logo-prev');if(pv)pv.innerHTML=`<img src="${url}" alt="Logo hiện tại">`;
+      toast('Đã lưu logo');
+    };
+    img.src=fr.result;
+  };
+  fr.readAsDataURL(file);
+}
+Object.assign(A,{
+  prModal:()=>prModal(),
+  prSave:()=>prSave(),
+  prLogoDel:()=>{delete db.clinic.logo;save();const pv=$('#pr-logo-prev');if(pv)pv.innerHTML='<span class="sub">Chưa có logo</span>';toast('Đã xóa logo')}
+});
+document.addEventListener('change',e=>{if(e.target.id==='pr-logo'){prLogoLoad(e.target.files[0]);e.target.value=''}});
+
+/* ========== Khởi động ========== */
+(async()=>{await load();render()})();
+</script>
+</body>
+</html>
